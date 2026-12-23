@@ -15,16 +15,20 @@ class PortfolioController extends Controller
         // Sample content until the portfolio has a persistent data source.
         $projects = [
             ['title' => 'Ruang Baca', 'category' => 'Web', 'description' => 'Katalog buku dengan pencarian judul, daftar bacaan dan riwayat pinjaman.', 'stack' => 'Laravel / MySQL'],
-            ['title' => 'Langkah', 'category' => 'Mobile', 'description' => 'Jurnal perjalanan untuk mencatat rute, foto dan lokasi favorit.', 'stack' => 'Flutter / SQLite'],
+            ['title' => 'Langkah', 'published' => false, 'category' => 'Mobile', 'description' => 'Jurnal perjalanan untuk mencatat rute, foto dan lokasi favorit.', 'stack' => 'Flutter / SQLite'],
             ['title' => 'Studio Senja', 'category' => 'Web', 'description' => 'Kalender reservasi studio dengan pilihan paket dan jadwal yang tersedia.', 'stack' => 'Laravel / Tailwind'],
         ];
 
+        $projects = array_values(array_filter($projects, fn (array $project): bool => $project['published'] ?? true));
+
         return view('portfolio.index', [
+            'portraitUrl' => is_file(public_path('profile.webp')) ? asset('profile.webp') : null,
+            'roles' => ['Full-stack Developer', 'Laravel Developer', 'Web Developer'],
             'projects' => $projects,
             'categories' => array_unique(array_column($projects, 'category')),
-            'skills' => ['PHP', 'Laravel', 'MySQL', 'JavaScript', 'Tailwind CSS'],
+            'skills' => config('skills'),
             'certificates' => [],
-            'socialLinks' => ['LinkedIn' => null, 'GitHub' => null, 'Instagram' => null],
+            'footer' => config('footer'),
         ]);
     }
 

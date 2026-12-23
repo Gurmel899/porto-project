@@ -8,14 +8,11 @@
 </head>
 <body>
     @include('partials.navbar')
-    <main>@yield('content')</main>
-    <footer>Portofolio &copy; {{ date('Y') }}
-        @foreach($socialLinks as $label => $url)
-            @if($url)<a href="{{ $url }}">{{ $label }}</a>
-            @else<span title="Tautan belum tersedia">{{ $label }}</span>@endif
-        @endforeach
-        <a href="#home">Kembali ke atas &uarr;</a>
-    </footer>
+    <div class="shell">
+        <main>@yield('content')</main>
+    </div>
+    @include('partials.footer')
     @include('partials.interactions')
+    @include('partials.motion')
 </body>
 </html>

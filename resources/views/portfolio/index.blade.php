@@ -2,31 +2,57 @@
 
 @section('content')
 <section id="home">
-    <small>PORTOFOLIO / {{ date('Y') }}</small>
-    <h1>Full-stack<br><em>Developer.</em></h1>
-    <a class="cta" href="#projects">Lihat proyek &darr;</a>
-    <a href="#contact">Hubungi saya &nearr;</a>
+    <div class="headline">
+        <h1>Gurmel <br>Singh</h1>
+        <p id="role">{{ $roles[0] }}</p>
+        <div class="actions">
+            <a class="cta" href="#projects">Lihat proyek</a>
+            <a href="#contact">Hubungi saya</a>
+        </div>
+    </div>
+    @include('partials.eclipse')
 </section>
 <section id="about">
-    <small>01 / PROFIL</small>
     <h2>Tentang saya</h2>
-    <p>Saya membangun aplikasi web dengan Laravel, dari rancangan basis data hingga antarmuka yang nyaman digunakan.</p>
+    <div>
+        <p>Saya membangun aplikasi web dengan Laravel. Saya senang mengerjakan kedua sisinya, dari merancang struktur data hingga merapikan pengalaman orang yang memakainya.</p>
+        @if(is_file(public_path('cv.pdf')))
+            <a class="cta" href="{{ asset('cv.pdf') }}" download>Unduh CV</a>
+        @endif
+    </div>
 </section>
 <section id="skills">
-    <small>02 / KEAHLIAN</small>
-    <h2>Teknologi</h2>
-    @foreach($skills as $skill)<span class="tag">{{ $skill }}</span>@endforeach
+    <h2>Keahlian</h2>
+    <ul class="skills">
+        @forelse($skills as $skill)
+            <li>
+                <span class="skill-icon" aria-hidden="true">
+                    @if(!empty($skill['icon']) && is_file(public_path('icons/skills/'.$skill['icon'])))
+                        <img src="{{ asset('icons/skills/'.$skill['icon']) }}" width="32" height="32" alt="">
+                    @else
+                        {{ mb_substr($skill['name'], 0, 1) }}
+                    @endif
+                </span>
+                <span>{{ $skill['name'] }}</span>
+            </li>
+        @empty
+            <li>Belum ada keahlian.</li>
+        @endforelse
+    </ul>
 </section>
 <section id="projects">
-    <small>03 / PROYEK</small>
     <h2>Proyek pilihan</h2>
     @if($projects)
-        <div id="filters" hidden>
-            @foreach(['Semua', ...$categories] as $category)
-                <button data-filter="{{ $loop->first ? '' : $category }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $category }}</button>
-            @endforeach
-        </div>
-        <p id="count" aria-live="polite"></p>
+        @if(count($categories) > 1)
+            <div id="filters" hidden>
+                @foreach(['Semua', ...$categories] as $category)
+                    <button data-filter="{{ $loop->first ? '' : $category }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">{{ $category }}</button>
+                @endforeach
+            </div>
+            <p id="count" aria-live="polite"></p>
+        @else
+            <p class="category">{{ reset($categories) }}</p>
+        @endif
         <div class="grid">
             @foreach($projects as $project)
                 <x-project-card :project="$project" :number="$loop->iteration" />
@@ -37,17 +63,17 @@
     @endif
 </section>
 <section id="certificates">
-    <small>04 / SERTIFIKAT</small>
     <h2>Sertifikat</h2>
-    @forelse($certificates as $certificate)
-        <a href="{{ $certificate['url'] }}">{{ $certificate['title'] }}</a>
-    @empty
-        <p>Belum ada sertifikat yang dipublikasikan.</p>
-    @endforelse
+    <div>
+        @forelse($certificates as $certificate)
+            <a href="{{ $certificate['url'] }}">{{ $certificate['title'] }}</a>
+        @empty
+            <p>Belum ada sertifikat yang dipublikasikan.</p>
+        @endforelse
+    </div>
 </section>
 <section id="contact">
-    <small>05 / KONTAK</small>
-    <h2>Mari bekerja sama.</h2>
-    <x-contact-form />
+    <h2>Mari bekerja sama</h2>
+    <div><x-contact-form /></div>
 </section>
 @endsection

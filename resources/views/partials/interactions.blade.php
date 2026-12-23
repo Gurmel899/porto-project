@@ -34,7 +34,7 @@ if (filters) {
         });
         document.querySelector('#count').textContent = total + ' proyek';
     });
-    buttons[0].click();
+    buttons[0]?.click();
 }
 const contactForm = document.querySelector('#message-form');
 const submitButton = contactForm.querySelector('button');
@@ -47,4 +47,28 @@ window.addEventListener('pageshow', () => {
     submitButton.textContent = 'Kirim pesan';
 });
 contactForm.querySelector('[aria-invalid]')?.focus();
+const themeButton = document.querySelector('#theme');
+function applyTheme(light) {
+    document.documentElement.classList.toggle('light', light);
+    themeButton.textContent = light ? '\u263e' : '\u2600';
+    themeButton.setAttribute('aria-label', light ? 'Gunakan tema gelap' : 'Gunakan tema terang');
+}
+themeButton.hidden = false;
+applyTheme(localStorage.getItem('portfolio-theme') === 'light');
+themeButton.onclick = () => {
+    const light = !document.documentElement.classList.contains('light');
+    applyTheme(light);
+    localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
+};
+const sections = [...document.querySelectorAll('main section')];
+function highlightSection() {
+    const atEnd = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const active = atEnd ? sections.at(-1) : sections.filter(section => section.getBoundingClientRect().top <= 155).at(-1) || sections[0];
+    document.querySelectorAll('nav a').forEach(link => {
+        if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    });
+}
+window.addEventListener('scroll', highlightSection, {passive:true});
+highlightSection();
 </script>
