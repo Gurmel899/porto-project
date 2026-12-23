@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ContactMessage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_private_routes_and_no_registration(): void
+    {
+        $this->get('/admin/login')->assertOk();
+        $this->get('/admin/dashboard')->assertRedirect('/admin/login');
+        $this->get('/admin/account')->assertRedirect('/admin/login');
+        $this->get('/admin/register')->assertNotFound();
+        $this->get('/register')->assertNotFound();
+        $this->get('/admin/logout')->assertStatus(405);
+    }
+
+    public function test_regular_user_cannot_access_or_elevate(): void
+    {
+        $user = User::factory()->create();
+        $this->post('/admin/login', ['email' => $user->email, 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
+        $this->patch('/admin/account', ['is_admin' => true])->assertForbidden();
+        $this->assertFalse($user->fresh()->is_admin);
+    }
+
+    public function test_login_rate_limit(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/admin/login', ['email' => 'unknown@example.com', 'password' => 'wrong'])->assertRedirect();
+        }
+        $this->post('/admin/login')->assertStatus(429);
+    }
+
+    public function test_create_login_dashboard_and_logout(): void
+    {
+        $this->artisan('admin:create')
+            ->expectsQuestion('Nama', 'Admin')
+            ->expectsQuestion('Email', 'owner@example.com')
+            ->expectsQuestion('Kata sandi (12-72 karakter)', 'testing-password')
+            ->expectsQuestion('Ulangi kata sandi', 'testing-password')
+            ->assertSuccessful();
+
+        $this->post('/admin/login', ['email' => 'owner@example.com', 'password' => 'testing-password'])
+            ->assertRedirect('/admin/dashboard');
+        $this->assertAuthenticated();
+        $this->get('/admin/dashboard')->assertOk()->assertSee('Belum ada pesan');
+        ContactMessage::create(['name' => 'Demo', 'email' => 'demo@example.com', 'subject' => '<b>Test</b>', 'message' => 'Pesan pengujian']);
+        $this->get('/admin/dashboard')->assertSee('<b>Test</b>')->assertViewHas('stats', fn ($stats) => array_values($stats) === [1, 1, 1]);
+        $this->post('/admin/logout')->assertRedirect('/admin/login');
+        $this->assertGuest();
+    }
+
+    public function test_account_requires_password_and_preserves_admin(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->get('/admin/account')->assertOk();
+        $data = ['name' => 'Revisi', 'email' => 'new@example.com', 'password' => 'password-changed', 'password_confirmation' => 'password-changed', 'is_admin' => false];
+        $this->patch('/admin/account', $data + ['current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        $this->patch('/admin/account', $data + ['current_password' => 'password'])->assertSessionHasNoErrors();
+        $admin->refresh();
+        $this->assertTrue($admin->is_admin);
+        $this->assertSame('new@example.com', $admin->email);
+        $this->assertTrue(Hash::check('password-changed', $admin->password));
+        $this->get('/admin/dashboard')->assertOk();
+    }
+}

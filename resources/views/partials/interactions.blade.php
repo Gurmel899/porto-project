@@ -21,30 +21,27 @@ if (typeof drawerPanel.showModal === 'function') {
     drawerPanel.querySelectorAll('a').forEach(link => link.onclick = () => drawerPanel.close());
     matchMedia('(min-width:851px)').onchange = e => { if (e.matches) drawerPanel.close(); };
 }
-const filters = document.querySelector('#filters');
-if (filters) {
-    filters.hidden = false;
-    const buttons = filters.querySelectorAll('button');
-    buttons.forEach(button => button.onclick = () => {
-        buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        let total = 0;
-        document.querySelectorAll('[data-category]').forEach(card => {
-            card.hidden = !!button.dataset.filter && card.dataset.category !== button.dataset.filter;
-            if (!card.hidden) total++;
-        });
-        document.querySelector('#count').textContent = total + ' proyek';
-    });
-    buttons[0]?.click();
-}
+document.querySelector('#copy-email')?.addEventListener('click', async event => {
+    const label = event.currentTarget.querySelector('span');
+    const email = document.querySelector('#public-email');
+    try {
+        await navigator.clipboard.writeText(email.textContent);
+        label.textContent = 'Tersalin';
+    } catch {
+        window.getSelection().selectAllChildren(email);
+        label.textContent = 'Salin manual';
+    }
+    setTimeout(() => label.textContent = 'Salin', 2500);
+});
 const contactForm = document.querySelector('#message-form');
 const submitButton = contactForm.querySelector('button');
 contactForm.onsubmit = () => {
     submitButton.disabled = true;
-    submitButton.textContent = 'Mengirim...';
+    submitButton.querySelector('span').textContent = 'Mengirim...';
 };
 window.addEventListener('pageshow', () => {
     submitButton.disabled = false;
-    submitButton.textContent = 'Kirim pesan';
+    submitButton.querySelector('span').textContent = 'Kirim pesan';
 });
 contactForm.querySelector('[aria-invalid]')?.focus();
 const themeButton = document.querySelector('#theme');

@@ -23,7 +23,7 @@ button,.cta{display:inline-flex;justify-content:center;align-items:center;min-he
 .cta:hover{background:var(--accent);color:var(--bg)}
 #theme{width:44px;padding:0;font-size:24px}
 section,footer{padding:clamp(55px,7vw,104px) var(--edge);border-bottom:1px solid var(--line)}
-section:not(#home,#projects){display:grid;grid-template-columns:40% 1fr;gap:6%;align-items:start}
+section:not(#home,#projects,#certificates){display:grid;grid-template-columns:40% 1fr;gap:6%;align-items:start}
 #home{
     min-height:calc(100svh - 76px);display:grid;grid-template-columns:1fr 1fr;align-items:center;
     background:radial-gradient(ellipse at 76% 48%,var(--wash),transparent 49%),
@@ -31,7 +31,7 @@ section:not(#home,#projects){display:grid;grid-template-columns:40% 1fr;gap:6%;a
         linear-gradient(115deg,transparent 66%,var(--line) 66.1%,transparent 90%),var(--bg);
     isolation:isolate;overflow:hidden
 }
-.headline{z-index:1}
+.headline{z-index:1;min-width:0;overflow-wrap:anywhere}#about p{white-space:pre-line;overflow-wrap:anywhere}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:550;letter-spacing:-.045em;line-height:1.08}
 h1{font:normal clamp(76px,10.2vw,150px)/.91 Georgia,serif;letter-spacing:-.062em}
@@ -55,7 +55,7 @@ article button:hover{color:var(--accent)}
 #about .cta{margin-top:24px}
 .skills{display:flex;flex-wrap:wrap;gap:14px;list-style:none;margin:0;padding:0}
 .skills li{
-    display:flex;align-items:center;gap:12px;padding:12px 22px 12px 12px;
+    overflow-wrap:anywhere;    display:flex;align-items:center;gap:12px;padding:12px 22px 12px 12px;
     border:1px solid var(--line);border-radius:18px;background:var(--panel);
     max-width:100%;font-weight:600
 }
@@ -73,8 +73,35 @@ article button:hover{color:var(--accent)}
     .skills li:is(:hover,:active){transform:translateY(-4px);border-color:var(--accent)}
     .skills li:is(:hover,:active) .skill-icon{transform:rotate(-6deg) scale(1.06)}
 }
-#filters,.category{margin:20px 0;font-size:20px}
-.grid{display:grid;gap:48px 4%;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}
+.slider-filters,.category{margin:20px 0;font-size:20px}
+.card-track{
+    --slots:4;--gap:clamp(14px,1.6vw,24px);
+    display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;margin-top:20px;padding:4px 0 12px;scrollbar-width:thin;
+    scrollbar-color:var(--line) transparent
+}
+.card-track>article{
+    --columns:min(var(--slots),var(--total,4));
+    flex:0 0 calc((100% + var(--gap))/var(--columns) - var(--gap));
+    min-width:0;scroll-snap-align:start;padding:12px 12px 16px;background:var(--panel);
+    border:1px solid var(--line);border-radius:20px;position:relative
+}
+.card-track>article>.category{position:absolute;top:12px;left:12px;background:var(--bg);padding:6px 12px;font-size:13px;border-radius:0 12px 12px 0}
+.card-track>article>h3{margin:20px 6px 10px;font-size:clamp(22px,1.8vw,28px)}
+.card-track>article>p{margin-inline:6px;font-size:16px;line-height:1.55;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.card-track>article>button{margin-inline:6px;color:var(--accent);min-height:44px}
+.card-track>article>button::after{content:' ↗'}
+.project-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.project-controls button{padding:8px 12px;min-width:44px;font-size:15px}
+.project-controls button:not([data-slide=play]){font-size:21px}
+.project-position{font-size:14px;font-variant-numeric:tabular-nums;color:var(--soft);margin-right:auto}
+@media(max-width:1099px){.card-track{--slots:3}}
+@media(max-width:849px){.card-track{--slots:2}}
+@media(max-width:559px){.card-track{--slots:1}}
+@media(prefers-reduced-motion:no-preference){
+    .card-track>article{transition:border-color .25s}
+    .card-track>article:is(:hover,:focus-within){border-color:var(--accent)}
+}
 article{display:flex;flex-direction:column;align-items:start}
 article p{margin-bottom:20px}
 .cover{width:100%;position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.65;border-radius:14px;background:linear-gradient(130deg,#d9cbb7,#a49280);container-type:inline-size}
@@ -150,7 +177,7 @@ footer nav a:hover,.credits a:hover,footer nav button:hover{background:none;colo
 @media(max-width:850px){
 .js header nav{display:none}.js #menu{display:inline-flex!important}#theme{margin-left:auto}
 header{flex-wrap:wrap}html:not(.js) header{position:static}
-section:not(#home,#projects){grid-template-columns:minmax(0,1fr);gap:24px}
+section:not(#home,#projects,#certificates){grid-template-columns:minmax(0,1fr);gap:24px}
 
 }
 @media(max-width:700px){
@@ -161,7 +188,7 @@ h1 br{display:none}
 #role{margin:14px 0 24px}
 .actions{justify-content:center;gap:16px;font-size:15px}
 .cta{padding:12px 16px;font-size:15px}
-.grid{grid-template-columns:minmax(0,1fr)}
+
 
 }
 @media(prefers-reduced-motion:no-preference){
@@ -169,4 +196,29 @@ html{scroll-behavior:smooth}
 .cover>*,button,a{transition:.3s ease}
 article:hover .cover>*{scale:1.04}
 }
+.project-stack,.project-stack>span{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.project-stack{margin:18px 0;gap:16px}
+.case-image{display:block;width:100%;height:auto;margin:16px 0;border-radius:12px}
+.case-text{white-space:pre-line}
+.card-track article,.card-track dialog,.slider-filters button{overflow-wrap:anywhere;max-width:100%}
+.slider-filters{display:flex;flex-wrap:wrap;gap:8px}
+#certificate-track>article{--columns:var(--slots)}
+#certificate-track>article>h3{font-size:clamp(19px,1.5vw,23px);line-height:1.25;margin:16px 5px 8px}
+#certificate-track>article>p{font-size:15px;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){
+    #certificate-track>article{
+        animation:certificate-in .4s ease-out backwards;
+        transition:translate .25s ease,border-color .25s ease
+    }
+    #certificate-track>article:nth-child(2){animation-delay:60ms}
+    #certificate-track>article:nth-child(3){animation-delay:120ms}
+    #certificate-track>article:nth-child(n+4){animation-delay:180ms}
+    #certificate-track>article:is(:hover,:focus-within){translate:0 -3px}
+    #certificate-track>article:hover .certificate-cover img{scale:1}
+    @keyframes certificate-in{from{opacity:0;translate:0 10px}}
+}
+.certificate-cover{background:linear-gradient(135deg,var(--wash),var(--bg));color:var(--accent);align-content:center;gap:10px}
+.certificate-cover svg{width:54px;height:54px}
+.certificate-cover img{position:absolute;inset:0;object-fit:contain;object-position:center}
+#certificates>p{margin-top:20px}
 </style>

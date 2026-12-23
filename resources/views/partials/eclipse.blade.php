@@ -1,7 +1,7 @@
 <div class="orbit">
     <div class="moon">
         @if($portraitUrl)
-            <img src="{{ $portraitUrl }}" alt="Gurmel Singh" fetchpriority="high">
+            <img src="{{ $portraitUrl }}" alt="{{ $profile->name }}" fetchpriority="high">
         @else
             <svg viewBox="0 0 400 400" aria-hidden="true">
                 <filter id="stone">

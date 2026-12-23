@@ -2,18 +2,26 @@
 @if(session('contact_error'))<p role="alert">{{ session('contact_error') }}</p>@endif
 <form id="message-form" method="post" action="{{ route('contact.store') }}">
     @csrf
-    @foreach(['name'=>['Nama',100], 'email'=>['Email',255], 'subject'=>['Subjek',150], 'message'=>['Pesan',3000]] as $key => [$label,$limit])
+    @foreach([
+        'name' => ['Nama Lengkap', 100, 'profile', 'Masukkan nama Anda'],
+        'email' => ['Alamat Email', 255, 'mail', 'nama@email.com'],
+        'subject' => ['Subjek', 150, 'tag', 'Tulis topik pembicaraan'],
+        'message' => ['Pesan', 3000, 'chat', 'Ceritakan proyek atau ide Anda'],
+    ] as $key => [$label, $limit, $icon, $placeholder])
         <label for="{{ $key }}">{{ $label }}</label>
         @php($value = is_string(old($key)) ? old($key) : '')
-        @if($key === 'message')
-            <textarea id="message" name="message" rows="5" minlength="10" maxlength="{{ $limit }}" required
-                @error($key) aria-invalid="true" aria-describedby="error-message" @enderror>{{ $value }}</textarea>
-        @else
-            <input id="{{ $key }}" name="{{ $key }}" type="{{ $key === 'email' ? 'email' : 'text' }}"
-                value="{{ $value }}" maxlength="{{ $limit }}" required
-                @error($key) aria-invalid="true" aria-describedby="error-{{ $key }}" @enderror>
-        @endif
+        <div class="contact-field">
+            <x-footer-icon :name="$icon" />
+            @if($key === 'message')
+                <textarea id="message" name="message" rows="4" placeholder="{{ $placeholder }}" minlength="10" maxlength="{{ $limit }}" required
+                    @error($key) aria-invalid="true" aria-describedby="error-message" @enderror>{{ $value }}</textarea>
+            @else
+                <input id="{{ $key }}" name="{{ $key }}" type="{{ $key === 'email' ? 'email' : 'text' }}"
+                    placeholder="{{ $placeholder }}" autocomplete="{{ $key === 'subject' ? 'off' : $key }}" value="{{ $value }}" maxlength="{{ $limit }}" required
+                    @error($key) aria-invalid="true" aria-describedby="error-{{ $key }}" @enderror>
+            @endif
+        </div>
         @error($key)<span role="alert" id="error-{{ $key }}">{{ $message }}</span>@enderror
     @endforeach
-    <button class="cta">Kirim pesan</button>
+    <button type="submit" class="cta"><x-footer-icon name="send" /><span>Kirim pesan</span></button>
 </form>
