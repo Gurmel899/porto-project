@@ -61,8 +61,8 @@
                 </svg>
                 Hubungi saya
             </a>
-            @if(is_file(public_path('cv.pdf')))
-                <a href="{{ asset('cv.pdf') }}" download>Unduh CV</a>
+            @if($hasCv)
+                <a href="{{ route('cv.download') }}" download>Unduh CV</a>
             @endif
         </nav>
     </div>

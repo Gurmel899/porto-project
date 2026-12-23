@@ -16,8 +16,13 @@
     <h2>Tentang saya</h2>
     <div>
         <p>Saya membangun aplikasi web dengan Laravel. Saya senang mengerjakan kedua sisinya, dari merancang struktur data hingga merapikan pengalaman orang yang memakainya.</p>
-        @if(is_file(public_path('cv.pdf')))
-            <a class="cta" href="{{ asset('cv.pdf') }}" download>Unduh CV</a>
+        @if($hasCv)
+            <div class="actions">
+                <a class="cta" href="{{ route('cv.show') }}" target="_blank" rel="noopener">Lihat CV</a>
+                <a href="{{ route('cv.download') }}" download>Unduh CV</a>
+            </div>
+        @else
+            <small>CV belum tersedia. <a href="#contact"><u>Hubungi saya</u></a></small>
         @endif
     </div>
 </section>

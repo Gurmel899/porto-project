@@ -22,6 +22,7 @@ class PortfolioController extends Controller
         $projects = array_values(array_filter($projects, fn (array $project): bool => $project['published'] ?? true));
 
         return view('portfolio.index', [
+            'hasCv' => CvController::path() !== null,
             'portraitUrl' => is_file(public_path('profile.webp')) ? asset('profile.webp') : null,
             'roles' => ['Full-stack Developer', 'Laravel Developer', 'Web Developer'],
             'projects' => $projects,

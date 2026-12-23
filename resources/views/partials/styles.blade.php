@@ -53,7 +53,6 @@ article button:hover{color:var(--accent)}
 .moon svg{opacity:.48;mix-blend-mode:overlay}
 #about p{font-size:clamp(19px,2vw,27px);line-height:1.55}
 #about .cta{margin-top:24px}
-#skills,#contact{background:linear-gradient(125deg,var(--panel),var(--bg))}
 .skills{display:flex;flex-wrap:wrap;gap:14px;list-style:none;margin:0;padding:0}
 .skills li{
     display:flex;align-items:center;gap:12px;padding:12px 22px 12px 12px;
@@ -94,9 +93,11 @@ body:has(dialog[open]){overflow:hidden}
 input,textarea{display:block;width:100%;font:inherit;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:6px 0 18px}
 [role=alert]{color:#ff9999;display:block}.light [role=alert]{color:#ad2233}
 footer{
-    --grid:color-mix(in srgb,var(--fg) 4%,transparent);
     margin:clamp(10px,1.5vw,26px);padding:0 max(5%,calc((100% - 1260px)/2));
     color:var(--fg);border:1px solid var(--line);border-radius:clamp(18px,2vw,32px);
+}
+#home ~ section,footer{
+    --grid:color-mix(in srgb,var(--fg) 4%,transparent);
     background-color:var(--panel);
     background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),
         radial-gradient(ellipse at 15% 125%,var(--wash),transparent 68%);
