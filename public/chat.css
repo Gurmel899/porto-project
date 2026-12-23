@@ -1,0 +1,22 @@
+#chat-toggle,#live-chat{position:fixed;right:clamp(12px,3vw,32px);bottom:max(16px,env(safe-area-inset-bottom));z-index:40;box-shadow:0 12px 40px #0003}
+#chat-toggle,#chat-send button{background:var(--accent);color:var(--bg);gap:8px;font-weight:600}
+#live-chat:not([hidden]){display:grid;grid-template-rows:auto 1fr auto auto}
+#live-chat{width:min(370px,calc(100vw - 32px));height:min(520px,85dvh);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;gap:12px;font:15px/1.45 "Segoe UI",sans-serif;overflow-wrap:anywhere;overflow:auto}
+.chat-top,#chat-send{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#live-chat button{padding:8px 14px;min-height:44px}
+#chat-log{min-height:0;overflow:auto;overscroll-behavior:contain}
+#chat-log p{white-space:pre-wrap;padding:10px 14px;border-radius:16px 16px 16px 3px;background:var(--bg);margin:8px 0;width:fit-content;max-width:88%;font:inherit}
+#chat-log .own{margin-left:auto;background:var(--accent);color:var(--bg);border-radius:16px 16px 3px}
+#chat-log time{display:block;font-size:11px;margin-top:5px}
+#chat-send textarea{width:100%;min-width:0;margin:0;padding:10px;font:inherit;font-size:16px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:12px;resize:none}
+#chat-status,.thread span{font-size:13px}
+.inbox{display:grid;grid-template-columns:minmax(230px,32%) 1fr;gap:18px;margin-top:24px}
+.inbox #live-chat{position:static;width:100%;min-width:0;height:min(72dvh,740px);box-shadow:none}
+.thread,.thread span,.thread b{display:block}
+.thread{padding:12px;border-radius:12px;margin-bottom:8px}
+.thread b{font-size:13px}
+@media(max-width:960px){.inbox{grid-template-columns:100%}.inbox #live-chat{grid-row:1}}
+@media(prefers-reduced-motion:no-preference){#live-chat:not([hidden]){animation:chat-open .2s ease-out}@keyframes chat-open{from{opacity:0;transform:translateY(10px)}}}
+#chat-toggle[hidden],#live-chat[hidden]{display:none}
+#chat-toggle{width:56px;height:56px;padding:0;border-radius:50%;color:#241408;background:linear-gradient(130deg,#ff6936,#ff9d16);box-shadow:0 0 0 7px #ff76191a,0 6px 24px #ff761944}
+#chat-toggle svg{width:25px;height:25px}

@@ -1,0 +1,23 @@
+#home ~ #timeline{display:block}
+.timeline-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px);margin-top:clamp(30px,4vw,54px)}
+.timeline-group{min-width:0}
+.timeline-group:only-child{grid-column:1/-1;max-width:840px;width:100%}
+.timeline-group h3{display:flex;align-items:center;gap:14px;margin:0 0 24px;font-size:clamp(22px,2vw,28px);letter-spacing:-.025em}
+.timeline-group h3 svg{flex:none;color:var(--accent);width:26px;height:26px}
+.timeline-group ol{list-style:none;margin:0;padding:0 0 0 12px}
+.timeline-group li{position:relative;padding:0 0 24px clamp(20px,2vw,32px)}
+.timeline-group li:last-child{padding-bottom:0}
+.timeline-group li::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.timeline-group li:last-child::before{bottom:auto;height:35px}
+.timeline-group li::after{content:'';position:absolute;left:-5px;top:29px;width:9px;height:9px;background:var(--panel);border-radius:50%;border:1px solid var(--accent);box-shadow:0 0 0 5px var(--panel)}
+.timeline-group li.ongoing::after{background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.timeline-panel{padding:clamp(18px,2vw,28px);border-radius:18px;border:1px solid var(--line);background:linear-gradient(120deg,color-mix(in srgb,var(--fg) 4%,var(--panel)),var(--panel));overflow-wrap:anywhere}
+.timeline-period{color:var(--accent);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.timeline-panel h4{margin:10px 0 6px;font-weight:600;letter-spacing:-.025em;font-size:clamp(20px,1.7vw,26px);line-height:1.22}
+.timeline-place{font-size:16px}
+.timeline-panel p{margin:16px 0 0;color:var(--soft);font-size:16px;line-height:1.65;white-space:pre-line}
+@media(max-width:850px){.timeline-columns{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+    .timeline-panel{transition:transform .25s ease,border-color .25s ease}
+    .timeline-panel:hover{transform:translateY(-3px);border-color:var(--accent)}
+}

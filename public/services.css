@@ -1,0 +1,32 @@
+#home ~ #services{display:block}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,26px);margin-top:clamp(28px,4vw,50px)}
+.service-card{
+    min-width:0;overflow-wrap:anywhere;padding:clamp(20px,2vw,32px);
+    border:1px solid var(--line);border-radius:22px;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--panel),var(--fg) 4%),var(--panel) 75%)
+}
+.service-featured{
+    border-color:color-mix(in srgb,var(--accent) 54%,var(--line));
+    background:radial-gradient(ellipse at 95% 0%,var(--wash),transparent 56%),var(--panel)
+}
+.service-mark,.service-bottom a{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;color:var(--accent)}
+.service-mark>span{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.service-mark svg{width:24px;height:24px}
+.service-mark small{font-size:13px;font-weight:600;letter-spacing:.04em}
+.service-card h3{font-size:clamp(23px,2vw,30px);line-height:1.2;margin:24px 0 12px}
+.service-card p,.service-card ul,.service-bottom>span{font-size:16px;color:var(--soft)}
+.service-card ul{list-style:none;padding:0;margin:0 0 24px}
+.service-card li{position:relative;padding:3px 0 3px 24px}
+.service-card li::before{content:'\2713';position:absolute;left:0;color:var(--accent)}
+.service-bottom{width:100%;margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.service-bottom>span,.service-bottom strong{display:block;margin-bottom:4px}
+.service-bottom a{min-height:44px;font-size:16px;font-weight:600}
+.service-bottom a span{font-size:22px}
+@media(max-width:1000px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.service-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:851px) and (max-width:1100px){header nav{font-size:14px;gap:14px}}
+@media(prefers-reduced-motion:no-preference){
+    .service-card,.service-bottom a span{transition:transform .25s ease,border-color .25s ease}
+    .service-card:is(:hover,:focus-within){transform:translateY(-4px);border-color:var(--accent)}
+    .service-bottom a:is(:hover,:focus-visible) span{transform:translate(3px,-3px)}
+}

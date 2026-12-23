@@ -1,0 +1,47 @@
+@extends('layouts.admin')
+@section('title', 'Balas pesan')
+@section('content')
+    <a href="{{ route('admin.contacts') }}">&larr; Semua pesan kontak</a>
+    <div class="contact-thread">
+        <article class="card">
+            <h1>{{ $contact->subject }}</h1>
+            <p>{{ $contact->name }} &middot; {{ $contact->email }}</p>
+            <time>{{ $contact->created_at->format('d/m/Y H:i') }}</time>
+            <p class="message-body">{{ $contact->message }}</p>
+            @if($contact->read_at)
+                <small>Sudah dibaca</small>
+            @else
+                <form id="contact-read" method="post" action="{{ route('admin.contact.read', $contact) }}">
+                    @csrf
+                    <button>Tandai sudah dibaca</button>
+                </form>
+            @endif
+        </article>
+        <form class="card fields" method="post" action="{{ route('admin.contact.reply', $contact) }}">
+            @csrf
+            <input type="hidden" name="submission" value="{{ Illuminate\Support\Str::uuid() }}">
+            <label>Balasan untuk {{ $contact->email }}
+                <textarea name="body" rows="6" maxlength="5000" required>{{ old('body') }}</textarea>
+            </label>
+            @unless($enabled)
+                <p role="status">SMTP belum aktif. Pengiriman email dinonaktifkan.</p>
+            @endunless
+            <button class="primary" @disabled(!$enabled)>Kirim balasan</button>
+        </form>
+        <h2>Riwayat balasan</h2>
+        @forelse($replies as $reply)
+            <article class="card">
+                <strong>{{ match($reply->status) {
+                    'sent' => 'Diterima server SMTP',
+                    'failed' => 'Gagal dikirim',
+                    default => 'Belum terkonfirmasi',
+                } }}</strong>
+                <time>{{ $reply->created_at->format('d/m/Y H:i') }}</time>
+                <p class="message-body">{{ $reply->body }}</p>
+            </article>
+        @empty
+            <p>Belum ada balasan.</p>
+        @endforelse
+        @include('admin.pager', ['pages' => $replies])
+    </div>
+@endsection
