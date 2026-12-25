@@ -2,7 +2,7 @@
 @section('title', 'Pengaturan akun')
 @section('content')
     <small>Identitas login</small>
-    <h1>Pengaturan akun</h1>
+    <div class="heading"><h1>Pengaturan akun</h1><a href="{{ route('admin.security') }}">Keamanan &amp; 2FA &rarr;</a></div>
     <form class="card fields" method="post" action="{{ route('admin.account.update') }}">
         @csrf
         @method('PATCH')

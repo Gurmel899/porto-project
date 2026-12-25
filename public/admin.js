@@ -4,11 +4,19 @@ function paint(light) {
     theme.textContent = light ? 'Mode gelap' : 'Mode terang';
 }
 theme.hidden = false;
-paint(localStorage.getItem('portfolio-theme') === 'light');
+try {
+    paint(localStorage.getItem('portfolio-theme') === 'light');
+} catch {
+    paint(false);
+}
 theme.onclick = () => {
     const light = !document.documentElement.classList.contains('light');
     paint(light);
-    localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
+    try {
+        localStorage.setItem('portfolio-theme', light ? 'light' : 'dark');
+    } catch {
+        // Tema tetap berfungsi walaupun penyimpanan browser diblokir.
+    }
 };
 
 const menu = document.querySelector('#menu');
@@ -101,25 +109,67 @@ if (unread) {
     document.querySelector('.workspace').prepend(alertLink);
     const contactAlert = document.getElementById('contact-alert');
     document.querySelector('.workspace').prepend(contactAlert);
-    let previous;
-    async function checkInbox() {
-        if (document.hidden) return;
+    const threads = document.getElementById('inbox-threads');
+    let checkingInbox = false;
+    async function boundedRequest(url, options, consume) {
+        const controller = new AbortController();
+        let timer;
         try {
-            const response = await fetch(unread.dataset.url, {headers:{Accept:'application/json'}});
-            if (!response.ok) return;
-            const {count, latest, unanswered, unread_contacts} = await response.json();
+            return await Promise.race([
+                (async () => consume(await fetch(url, {...options, signal:controller.signal})))(),
+                new Promise((_, reject) => {
+                    timer = setTimeout(() => {
+                        controller.abort();
+                        reject(new Error('Request timed out'));
+                    }, 8000);
+                }),
+            ]);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    async function refreshThreads() {
+        if (!threads) return;
+        const html = await boundedRequest(threads.dataset.refreshUrl, {headers:{Accept:'text/html'}, cache:'no-store'}, async response => {
+            if (!response.ok || response.redirected || response.headers.get('X-Portfolio-Partial') !== 'inbox-threads') {
+                throw new Error('Invalid inbox partial');
+            }
+            return response.text();
+        });
+        const template = document.createElement('template');
+        template.innerHTML = html;
+        if (!threads.contains(document.activeElement) && threads.innerHTML.trim() !== template.innerHTML.trim()) {
+            threads.replaceChildren(template.content);
+        }
+    }
+    async function checkInbox() {
+        if (document.hidden || checkingInbox) return;
+        checkingInbox = true;
+        try {
+            const {count, waiting, unanswered, unread_contacts} = await boundedRequest(
+                unread.dataset.url, {headers:{Accept:'application/json'}}, async response => {
+                    if (!response.ok) throw new Error('Inbox counts unavailable');
+                    return response.json();
+                }
+            );
             document.getElementById('contact-count').textContent = unread_contacts || '';
             contactAlert.hidden = !unanswered && !unread_contacts;
             const label = 'Pesan kontak: ' + unread_contacts + ' belum dibaca / ' + unanswered + ' belum dibalas';
             if (contactAlert.textContent !== label) contactAlert.textContent = label;
             unread.textContent = count || '';
-            alertLink.hidden = !count;
-            if (previous !== undefined && latest > previous && document.querySelector('.inbox') && !document.getElementById('live-chat')) {
-                location.reload();
+            alertLink.hidden = !count && !waiting;
+            const chatLabel = 'Live Chat: ' + count + ' pesan belum dibaca / ' + waiting + ' percakapan menunggu balasan';
+            if (alertLink.textContent !== chatLabel) alertLink.textContent = chatLabel;
+            try { await refreshThreads(); } catch (error) {
+                // Daftar lama tetap tersedia bila pembaruan gagal dan dicoba lagi pada polling berikutnya.
+                console.warn('Pembaruan daftar percakapan gagal.', error);
             }
-            previous = latest || 0;
         } catch {
             unread.textContent = '?';
+            document.getElementById('contact-count').textContent = '?';
+        } finally {
+            checkingInbox = false;
         }
     }
     const readForm = document.getElementById('contact-read');
@@ -127,15 +177,17 @@ if (unread) {
         if (document.hidden || !document.hasFocus() || !readForm?.isConnected || readForm.dataset.busy) return;
         readForm.dataset.busy = 'true';
         try {
-            const response = await fetch(readForm.action, {
+            await boundedRequest(readForm.action, {
                 method:'POST', headers:{Accept:'application/json'}, body:new FormData(readForm)
+            }, async response => {
+                if (!response.ok || !(await response.json()).ok) throw new Error('Contact read receipt rejected');
             });
-            if (!response.ok || !(await response.json()).ok) return;
             const label = document.createElement('small');
             label.textContent = 'Sudah dibaca';
             readForm.replaceWith(label);
-        } catch {
+        } catch (error) {
             // The standard POST button remains available for a manual retry.
+            console.warn('Status baca pesan kontak belum tersimpan.', error);
         } finally {
             delete readForm.dataset.busy;
             checkInbox();
@@ -147,7 +199,8 @@ if (unread) {
         markContact();
     }
     if (!readForm?.dataset.busy) checkInbox();
-    setInterval(checkInbox, 10000);
+    document.addEventListener('visibilitychange', checkInbox);
+    setInterval(checkInbox, threads ? 5000 : 10000);
 }
 if (document.querySelector('#traffic')) {
     const links = document.querySelectorAll('#sidebar details:first-child a');

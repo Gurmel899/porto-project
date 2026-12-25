@@ -1,0 +1,15 @@
+.backup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.backup-card h2,.backup-archives h2{margin-bottom:12px}
+.backup-card form{margin:18px 0}
+.backup-card button:disabled{opacity:.5;cursor:not-allowed}
+.backup-steps{display:grid;gap:8px;padding-left:22px}
+.backup-steps code{overflow-wrap:anywhere;font-size:.88em}
+.backup-archives{margin-top:18px}
+.backup-archive{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.backup-archive strong,.backup-archive small{display:block;overflow-wrap:anywhere}
+.backup-archive form{display:flex;align-items:flex-end;gap:8px}
+.backup-archive form label{flex:1;min-width:0}
+.backup-archive button{flex-shrink:0}
+.backup-password-label{font-size:13px;color:var(--dim)}
+@media(max-width:900px){.backup-grid,.backup-archive{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:430px){.backup-archive form{display:grid}}

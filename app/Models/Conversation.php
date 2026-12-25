@@ -16,7 +16,11 @@ class Conversation extends Model
     public static function send(?int $id, string $body, bool $admin): self
     {
         return DB::transaction(function () use ($id, $body, $admin) {
-            $chat = $id ? self::lockForUpdate()->findOrFail($id) : self::create();
+            $chat = $id ? self::lockForUpdate()->find($id) : null;
+            if (! $chat) {
+                abort_if($admin, 404);
+                $chat = self::create();
+            }
             $chat->messages()->create(['body' => $body, 'from_admin' => $admin]);
             $chat->closed = false;
             $chat->touch();

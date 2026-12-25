@@ -19,7 +19,7 @@ class PortfolioProfile extends Model
         return array_filter($this->seo ?? [], fn ($value) => $value !== null) + [
             'site_name' => $this->name,
             'brand' => 'GS',
-            'title' => 'Portofolio | '.$this->roles[0],
+            'title' => 'Portofolio | '.($this->roles[0] ?? 'Full-stack Developer'),
             'description' => str($this->bio)->squish()->limit(160)->toString(),
             'favicon' => null,
             'cover' => null,

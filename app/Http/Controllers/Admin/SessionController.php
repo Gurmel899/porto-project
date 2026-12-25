@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
+use App\Models\User;
+use App\Services\AdminAudit;
+use App\Services\AdminTwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,22 +16,61 @@ class SessionController extends Controller
 {
     public function create(): View|RedirectResponse
     {
-        return Auth::check() ? to_route('admin.dashboard') : view('admin.login');
+        return Auth::user()?->is_admin ? to_route('admin.dashboard') : view('admin.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, AdminTwoFactor $factor, AdminAudit $audit): RedirectResponse
     {
-        if (! Auth::attempt($request->validated() + ['is_admin' => true])) {
+        if ($request->user()?->is_admin) {
+            return to_route('admin.dashboard');
+        }
+
+        if ($request->user()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        $request->session()->forget([AdminTwoFactor::PENDING, AdminTwoFactor::VERIFIED, AdminTwoFactor::SETUP]);
+        $pending = null;
+        $authenticated = Auth::attemptWhen($request->validated() + ['is_admin' => true], function (User $user) use (&$pending) {
+            if ($user->two_factor_secret) {
+                $pending = $user;
+
+                return false;
+            }
+
+            return true;
+        });
+
+        if ($pending) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            $request->session()->put(AdminTwoFactor::PENDING, [
+                'id' => $pending->id,
+                'marker' => $factor->marker($pending),
+                'expires' => now()->addMinutes(5)->timestamp,
+            ]);
+            $audit->record('password_verified', $pending->id);
+
+            return to_route('admin.two-factor.challenge');
+        }
+
+        if (! $authenticated) {
+            $audit->record('login_failed');
+
             return back()->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();
+        $audit->record('login_success', $request->user()->id);
 
         return to_route('admin.dashboard');
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AdminAudit $audit): RedirectResponse
     {
+        $audit->record('logout', $request->user()?->id);
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

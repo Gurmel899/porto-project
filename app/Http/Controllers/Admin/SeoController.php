@@ -13,14 +13,14 @@ class SeoController
     {
         $profile = PortfolioProfile::current();
 
-        return view('admin.seo', ['settings'=>$profile->seo ?? [], 'defaults'=>$profile->websiteSettings()]);
+        return view('admin.seo', ['settings' => $profile->seo ?? [], 'defaults' => $profile->websiteSettings()]);
     }
 
     public function update(SeoRequest $request): RedirectResponse
     {
         $profile = PortfolioProfile::current();
-        $settings = $request->safe()->except(['favicon','cover']) + ($profile->seo ?? []);
-        foreach (['favicon','cover'] as $key) {
+        $settings = $request->safe()->except(['favicon', 'cover']) + ($profile->seo ?? []);
+        foreach (['favicon', 'cover'] as $key) {
             if ($request->hasFile($key)) {
                 $path = $request->file($key)->store('seo', 'local');
                 abort_unless($path, 500, 'Gambar gagal disimpan.');

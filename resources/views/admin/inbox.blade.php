@@ -1,25 +1,28 @@
 @extends('layouts.admin')
 @section('title', 'Live Chat')
 @section('content')
-    <h1>Live Chat</h1>
+    <link rel="stylesheet" href="{{ asset('chat.css') }}">
+    <link rel="stylesheet" href="{{ asset('communication.css') }}">
+    <div class="heading">
+        <h1>Live Chat</h1>
+        <a class="dashboard-link" href="{{ route('admin.inbox.visitors') }}" target="_blank" rel="noopener">Tautan pengunjung &nearr;</a>
+    </div>
+    <p>Daftar dan pesan diperbarui otomatis setiap sekitar 5 detik. Tautan pengunjung membuka daftar chat masuk di tab baru.</p>
+    @include('admin.communication-filters', ['action' => route('admin.inbox', ['conversation' => $conversation?->id]), 'kind' => 'chat'])
     <div class="inbox">
         <div class="card">
             <h2>Percakapan</h2>
-            @forelse($chats as $chat)
-                <a class="thread" href="{{ route('admin.inbox', $chat) }}" @if($conversation?->is($chat)) aria-current="page" @endif>
-                    Pengunjung #{{ $chat->id }}
-                    <span>{{ $chat->closed ? 'Selesai' : 'Aktif' }} &middot; {{ $chat->updated_at->format('d/m H:i') }}</span>
-                    @if($chat->unread)<b>{{ $chat->unread }} belum dibaca</b>@endif
-                </a>
-            @empty
-                <p>Belum ada percakapan.</p>
-            @endforelse
-            @include('admin.pager', ['pages' => $chats])
+            <div id="inbox-threads" data-refresh-url="{{ route('admin.inbox.threads', ['selected' => $conversation?->id, 'page' => $chats->currentPage()] + $filters) }}">
+                @include('admin.inbox-list', ['selectedId' => $conversation?->id])
+            </div>
         </div>
         @if($conversation)
             @include('partials.chat')
         @else
-            <div class="card">Pilih percakapan untuk membalas.</div>
+            <section class="card inbox-empty">
+                <h2>Pilih percakapan untuk membalas</h2>
+                <p>Percakapan baru akan muncul otomatis setelah pengunjung mengirim pesan pertama. Formulir kontak email dan Live Chat adalah dua saluran terpisah.</p>
+            </section>
         @endif
     </div>
 @endsection

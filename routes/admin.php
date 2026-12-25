@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\CertificateController;
 use App\Http\Controllers\Admin\ContactReplyController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -9,30 +10,52 @@ use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\PortfolioProfileController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\PublicContactController;
+use App\Http\Controllers\Admin\ReportExportController;
+use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\Admin\SkillController;
+use App\Http\Controllers\Admin\SystemMonitorController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TimelineController;
+use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\ChatController;
+use App\Http\Middleware\AuditAdminActions;
+use App\Http\Middleware\EnsureAdminTwoFactor;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->group(function () {
     Route::get('login', [SessionController::class, 'create'])->name('login');
     Route::post('login', [SessionController::class, 'store'])->middleware('throttle:5,1,admin-login')->name('admin.login');
     Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth')->name('admin.logout');
+    Route::get('two-factor-challenge', [TwoFactorController::class, 'challenge'])->name('admin.two-factor.challenge');
+    Route::post('two-factor-challenge', [TwoFactorController::class, 'verifyChallenge'])->middleware('throttle:5,1,admin-two-factor')->name('admin.two-factor.verify');
 
-    Route::middleware(['auth', 'auth.session', 'can:access-admin'])->name('admin.')->group(function () {
+    Route::middleware(['auth', 'auth.session', 'can:access-admin', EnsureAdminTwoFactor::class, AuditAdminActions::class])->name('admin.')->group(function () {
         Route::redirect('/', '/admin/dashboard');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+        Route::get('monitoring', SystemMonitorController::class)->name('monitoring');
+        Route::get('reports/csv', [ReportExportController::class, 'csv'])->name('report.csv');
+        Route::get('reports/pdf', [ReportExportController::class, 'pdf'])->name('report.pdf');
+        Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('backups', [BackupController::class, 'store'])->middleware('throttle:3,10,backup-create')->name('backups.store');
+        Route::post('backups/{archive}/download', [BackupController::class, 'download'])->middleware('throttle:10,1,backup-download')->name('backups.download');
+        Route::get('security', [SecurityController::class, 'index'])->name('security');
+        Route::post('security/two-factor/start', [TwoFactorController::class, 'start'])->middleware('throttle:6,1,admin-security')->name('security.start');
+        Route::post('security/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:6,1,admin-security')->name('security.confirm');
+        Route::post('security/two-factor/disable', [TwoFactorController::class, 'disable'])->middleware('throttle:6,1,admin-security')->name('security.disable');
+        Route::post('security/two-factor/recovery', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:6,1,admin-security')->name('security.recovery');
         Route::get('unread', [InboxController::class, 'unread'])->name('unread');
         Route::get('contacts', [InboxController::class, 'contacts'])->name('contacts');
         Route::post('contacts/{contact}/read', [InboxController::class, 'readContact'])->name('contact.read');
         Route::get('contacts/{contact}', [ContactReplyController::class, 'show'])->name('contact');
         Route::post('contacts/{contact}', [ContactReplyController::class, 'store'])->middleware('throttle:6,1,contact-reply')->name('contact.reply');
-        Route::get('inbox/{conversation?}', [InboxController::class, 'index'])->name('inbox');
+        Route::get('inbox/threads', [InboxController::class, 'threads'])->middleware('throttle:60,1,inbox-threads')->name('inbox.threads');
+        Route::get('inbox/visitors', [InboxController::class, 'visitors'])->name('inbox.visitors');
+        Route::get('inbox/{conversation?}', [InboxController::class, 'index'])->whereNumber('conversation')->name('inbox');
         Route::post('inbox/{conversation}/close', [InboxController::class, 'close'])->name('close');
+        Route::delete('inbox/{conversation}', [InboxController::class, 'destroy'])->name('inbox.destroy');
         Route::get('chat/{conversation}', [ChatController::class, 'show'])->name('chat');
         Route::post('chat/{conversation}', [ChatController::class, 'reply'])->middleware('throttle:60,1,reply');
         Route::post('chat/{conversation}/read/{message}', [ChatController::class, 'read'])->whereNumber('message');
