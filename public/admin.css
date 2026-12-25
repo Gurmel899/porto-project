@@ -72,8 +72,8 @@ select,#dates input{background:var(--panel);color:var(--text);max-width:100%}
 progress{width:100%;height:7px;accent-color:var(--accent)}
 .trend h2{margin:0}
 .trend p{margin-top:14px}
-#bars{overflow-x:auto;gap:2px;align-items:end;height:215px;margin:14px 0;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
-#bars button{min-width:16px;transform-origin:bottom;flex:1;border:0;border-radius:4px 4px 0 0;background:var(--accent);height:var(--height);padding:0;opacity:.75}
+#bars{display:flex;overflow-x:auto;gap:2px;align-items:end;height:215px;margin:14px 0;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+#bars button{min-width:16px;transform-origin:bottom;flex:1 0 16px;border:0;border-radius:4px 4px 0 0;background:var(--accent);height:var(--height);padding:0;opacity:.75}
 #bars button:is(:focus,:hover){opacity:1}
 #filter{margin-bottom:14px}
 #menu{display:block}
@@ -193,3 +193,19 @@ body:has(#drawer[open]){overflow:hidden}
 .social-row legend{color:var(--accent);padding:0 6px}
 @media(max-width:600px){#footer-accounts .social-row{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.social-row{animation:enter .25s ease-out}}
+
+/* SEO settings and dashboard drill-down */
+.dashboard-link{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.seo-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:18px;margin-top:20px}
+.seo-editor{margin:0;max-width:none}
+.seo-editor small{color:var(--dim);font-weight:400;text-transform:none;letter-spacing:normal}
+.seo-preview{display:grid;gap:14px}
+.seo-preview h2,.seo-preview p{margin:0}
+.seo-snippet{display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.seo-snippet span{color:var(--dim);font-size:13px}
+.seo-snippet strong{color:var(--accent);font-size:18px;line-height:1.35}
+.seo-snippet p{font-size:14px}
+.seo-cover{width:100%;aspect-ratio:1200/630;object-fit:contain;background:var(--bg);border-radius:8px}
+.seo-cover-placeholder{display:grid;place-items:center;aspect-ratio:1200/630;border-radius:8px;background:var(--bg);color:var(--dim)}
+.seo-editor .seo-favicon{width:48px;height:48px;object-fit:contain;border-radius:8px}
+@media(max-width:1000px){.seo-grid{grid-template-columns:minmax(0,1fr)}}

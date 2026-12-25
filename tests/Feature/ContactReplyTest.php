@@ -33,7 +33,7 @@ class ContactReplyTest extends TestCase
     {
         $url = $this->contact();
         $this->actingAs(User::factory()->create(['is_admin' => true]));
-        config(['mail.default' => 'smtp']);
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1025, 'mail.mailers.smtp.url' => null]);
         $this->getJson('/admin/unread')->assertJsonPath('unanswered', 1);
         Mail::shouldReceive('raw')->once()->andReturnUsing(function ($text, $callback) {
             $email = new Email;
@@ -55,7 +55,7 @@ class ContactReplyTest extends TestCase
     public function test_failed_send_stays_unanswered(): void
     {
         $url = $this->contact();
-        config(['mail.default' => 'smtp']);
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1025, 'mail.mailers.smtp.url' => null]);
         Mail::shouldReceive('raw')->once()->andThrow(new TransportException('Test'));
         $this->actingAs(User::factory()->create(['is_admin' => true]))
             ->post($url, ['body' => 'Pesan', 'submission' => (string) Str::uuid()])->assertSessionHasErrors('body');

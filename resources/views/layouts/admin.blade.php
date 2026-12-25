@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="{{ asset('admin.css') }}">
     <script src="{{ asset('admin.js') }}" defer></script>
 </head>
-<body class="{{ auth()->check() ? 'panel' : 'guest' }}">
-@auth
+<body class="{{ auth()->user()?->is_admin ? 'panel' : 'guest' }}">
+@if(auth()->user()?->is_admin)
     <dialog id="drawer" aria-label="Navigasi admin"></dialog>
     <aside id="sidebar">
         <button type="button" id="closeMenu">Tutup</button>
@@ -20,16 +20,16 @@
             <button>Keluar</button>
         </form>
     </aside>
-@endauth
+@endif
 <div class="workspace">
     <header>
-        @auth
+        @if(auth()->user()?->is_admin)
             <button id="menu" aria-controls="sidebar" aria-expanded="false">Menu</button>
             <span>Admin / @yield('title')</span>
             <a class="owner" href="{{ route('admin.account') }}">{{ auth()->user()->name }}</a>
         @else
             <a href="{{ route('portfolio.index') }}">&larr; Portofolio</a>
-        @endauth
+        @endif
         <button id="theme" hidden>Ubah tema</button>
     </header>
     <main>

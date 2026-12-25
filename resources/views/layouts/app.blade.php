@@ -26,8 +26,8 @@
     @include('partials.footer')
     @include('partials.interactions')
     @include('partials.motion')
+    @include('partials.chat')
     @unless(auth()->user()?->is_admin)
-        @include('partials.chat')
         <script defer src="{{ asset('portfolio-events.js') }}" data-endpoint="{{ route('portfolio.events') }}" data-token="{{ csrf_token() }}"></script>
     @endunless
 </body>

@@ -34,13 +34,14 @@
         </nav>
         <nav aria-label="Komunikasi">
             <h3>Kontak</h3>
-            <a class="footer-contact" href="#contact">
+            <a class="footer-contact" href="#message-form" data-message-open aria-controls="message-panel" aria-expanded="false">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <rect x="2" y="4" width="20" height="16" rx="3"/>
                     <path d="m3 6 9 7 9-7"/>
                 </svg>
-                Hubungi saya
+                Kirim pesan
             </a>
+            <a href="#chat" data-chat-open><x-footer-icon name="chat" /> Live Chat</a>
             @if($hasCv && $footer['show_cv'])
                 <a href="{{ route('cv.download') }}" download>Unduh CV</a>
             @endif

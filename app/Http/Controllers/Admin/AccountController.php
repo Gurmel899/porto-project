@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateAccountRequest;
+use App\Services\AdminTwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -29,6 +30,9 @@ class AccountController extends Controller
 
         $user->save();
         $request->session()->regenerate();
+        if ($user->two_factor_secret) {
+            $request->session()->put(AdminTwoFactor::VERIFIED, app(AdminTwoFactor::class)->marker($user));
+        }
 
         return to_route('admin.account')->with('success', 'Akun berhasil diperbarui.');
     }

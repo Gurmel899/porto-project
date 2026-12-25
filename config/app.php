@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Keep database/report timestamps in UTC; administrative display uses WIB.
+    'display_timezone' => 'Asia/Jakarta',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -6,7 +6,7 @@
         <article class="card">
             <h1>{{ $contact->subject }}</h1>
             <p>{{ $contact->name }} &middot; {{ $contact->email }}</p>
-            <time>{{ $contact->created_at->format('d/m/Y H:i') }}</time>
+            <time>{{ $contact->created_at->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i T') }}</time>
             <p class="message-body">{{ $contact->message }}</p>
             @if($contact->read_at)
                 <small>Sudah dibaca</small>
@@ -23,9 +23,12 @@
             <label>Balasan untuk {{ $contact->email }}
                 <textarea name="body" rows="6" maxlength="5000" required>{{ old('body') }}</textarea>
             </label>
-            @unless($enabled)
+            @if($enabled)
+                <p role="status">SMTP dikonfigurasi. Status pengiriman akan muncul di riwayat balasan.</p>
+            @else
                 <p role="status">SMTP belum aktif. Pengiriman email dinonaktifkan.</p>
-            @endunless
+                <p>Lengkapi konfigurasi SMTP dan kredensial di file <code>.env</code> lokal. Jangan memasukkan password biasa atau App Password di dashboard publik.</p>
+            @endif
             <button class="primary" @disabled(!$enabled)>Kirim balasan</button>
         </form>
         <h2>Riwayat balasan</h2>
@@ -36,7 +39,7 @@
                     'failed' => 'Gagal dikirim',
                     default => 'Belum terkonfirmasi',
                 } }}</strong>
-                <time>{{ $reply->created_at->format('d/m/Y H:i') }}</time>
+                <time>{{ $reply->created_at->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i T') }}</time>
                 <p class="message-body">{{ $reply->body }}</p>
             </article>
         @empty

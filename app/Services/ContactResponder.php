@@ -11,7 +11,16 @@ class ContactResponder
 {
     public function enabled(): bool
     {
-        return config('mail.mailers.'.config('mail.default').'.transport') === 'smtp';
+        $settings = config('mail.mailers.'.config('mail.default'), []);
+        if (($settings['transport'] ?? null) !== 'smtp') {
+            return false;
+        }
+
+        if (strtolower((string) ($settings['host'] ?? '')) === 'smtp.gmail.com') {
+            return filled($settings['username'] ?? null) && filled($settings['password'] ?? null);
+        }
+
+        return filled($settings['host'] ?? null) && (int) ($settings['port'] ?? 0) > 0;
     }
 
     public function send(ContactMessage $contact, int $userId, string $body, string $submission): string

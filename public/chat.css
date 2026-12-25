@@ -18,5 +18,30 @@
 @media(max-width:960px){.inbox{grid-template-columns:100%}.inbox #live-chat{grid-row:1}}
 @media(prefers-reduced-motion:no-preference){#live-chat:not([hidden]){animation:chat-open .2s ease-out}@keyframes chat-open{from{opacity:0;transform:translateY(10px)}}}
 #chat-toggle[hidden],#live-chat[hidden]{display:none}
-#chat-toggle{width:56px;height:56px;padding:0;border-radius:50%;color:#241408;background:linear-gradient(130deg,#ff6936,#ff9d16);box-shadow:0 0 0 7px #ff76191a,0 6px 24px #ff761944}
-#chat-toggle svg{width:25px;height:25px}
+#chat-toggle{width:auto;min-height:56px;padding:0 19px;border-radius:999px;color:#241408;background:linear-gradient(130deg,#ff6936,#ff9d16);box-shadow:0 0 0 5px #ff76191a,0 6px 24px #ff761944;gap:9px}
+#chat-toggle svg{width:23px;height:23px;flex:none}
+#chat-toggle span{font-size:15px;white-space:nowrap}
+@media(max-width:440px){#chat-toggle{min-height:50px;padding:0 14px;bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* Admin inbox layout and explicit destructive action */
+.inbox-empty{min-height:180px;display:grid;align-content:center;gap:10px}
+.inbox-empty h2,.inbox-empty p{margin:0}
+.chat-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.chat-delete{border:1px solid var(--line);border-radius:10px;padding:8px;max-width:100%}
+.chat-delete summary{cursor:pointer;color:var(--accent)}
+.chat-delete form{display:grid;gap:8px;margin-top:8px;font-size:13px}
+.chat-delete label{display:flex;align-items:center;gap:8px}
+.chat-delete input{display:inline-block;width:auto;margin:0;accent-color:var(--accent)}
+.chat-danger{border-color:#dc2626!important}
+@media(max-width:600px){.inbox .chat-top{align-items:flex-start;flex-wrap:wrap}.chat-actions{width:100%}}
+
+.chat-visitor-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.chat-switch{font-size:12px;color:var(--accent);white-space:nowrap}
+.chat-top>strong{min-width:0}
+
+.visitor-inbox{margin-top:24px}
+.visitor-inbox .thread{border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.visitor-inbox .thread:hover{border-color:var(--accent)}
+.visitor-inbox .visitor-preview{font-size:15px;margin:8px 0 4px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.visitor-inbox .thread b{color:var(--accent);margin-top:6px}
+.visitor-inbox .thread span{color:var(--dim)}

@@ -52,7 +52,8 @@ class ChatTest extends TestCase
         $this->assertNotNull($last->fresh()->read_at);
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         $this->postJson('/admin/chat/'.$chat->id.'/read/'.$first->id)->assertOk();
-        $this->assertNotNull($this->getJson('/chat')->json('messages.0.read_at'));
+        auth()->logout();
+        $this->assertNotNull($this->withSession(['chat_id' => $chat->id])->getJson('/chat')->json('messages.0.read_at'));
     }
 
     public function test_invalid_messages_do_not_create_threads(): void

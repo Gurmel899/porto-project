@@ -1,9 +1,16 @@
 @extends('layouts.admin')
 @section('title', 'Ringkasan')
 @section('content')
+    <link rel="stylesheet" href="{{ asset('report.css') }}">
     <div class="heading">
         <h1>Analitik portofolio</h1>
-        <span class="live">{{ $active }} sesi aktif &middot; 5 menit terakhir</span>
+        <span class="live">{{ $active }} sesi aktif &middot; 5 menit sebelum dimuat ({{ now()->timezone(config('app.display_timezone'))->format('H:i T') }})</span>
+    </div>
+    <div class="report-quicklinks" aria-label="Akses cepat admin">
+        <a href="{{ route('admin.inbox.visitors') }}">Daftar chat pengunjung &rarr;</a>
+        <a href="{{ route('admin.monitoring') }}">Monitoring sistem &rarr;</a>
+        <a href="{{ route('admin.security') }}">Keamanan &rarr;</a>
+        <a href="{{ route('admin.backups.index') }}">Backup &rarr;</a>
     </div>
     <form class="period" method="get" action="{{ route('admin.dashboard') }}">
         <select name="period" aria-label="Periode">
@@ -18,6 +25,11 @@
         <button class="primary">Terapkan</button>
         <span>{{ $start->format('d/m/Y') }} &ndash; {{ $end->format('d/m/Y') }} ({{ config('app.timezone') }})</span>
     </form>
+    <div class="report-actions">
+        <span>Ringkasan periode terpilih &middot; tanpa data pribadi</span>
+        <a class="report-export" href="{{ route('admin.report.csv', ['period' => 'custom', 'start' => $start->toDateString(), 'end' => $end->toDateString()]) }}">Unduh CSV</a>
+        <a class="report-export" href="{{ route('admin.report.pdf', ['period' => 'custom', 'start' => $start->toDateString(), 'end' => $end->toDateString()]) }}">Unduh PDF</a>
+    </div>
     <div class="stats metrics">
         @foreach($metrics as $label => $count)
             <div class="card">{{ $label }}<strong>{{ $count }}</strong>
@@ -30,6 +42,25 @@
                 </span>
             </div>
         @endforeach
+    </div>
+    <div class="report-insights">
+        <section class="card report-insight" id="conversion">
+            <h2>Konversi kunjungan ke formulir</h2>
+            <strong class="report-value">{{ $conversion['rate'] === null ? '—' : $conversion['rate'].'%' }}</strong>
+            <p>{{ $conversion['converted'] }} dari {{ $conversion['sessions'] }} sesi tercatat mengirim formulir setelah membuka halaman pada periode yang sama.</p>
+            <small>Periode sebelumnya: {{ $previousConversion['rate'] === null ? 'tidak ada sesi' : $previousConversion['rate'].'%' }}. Kontak lama sebelum fitur ini, pengunjung DNT, bot, dan sesi admin tidak dilacak pada konversi.</small>
+        </section>
+        <section class="card report-insight" id="chat-metrics">
+            <h2>Statistik Live Chat · periode terpilih</h2>
+            <dl class="report-facts">
+                <dt>Percakapan baru</dt><dd>{{ $chatMetrics['conversations'] }}</dd>
+                <dt>Pesan pengunjung masuk</dt><dd>{{ $chatMetrics['incoming'] }}</dd>
+                <dt>Belum dibaca saat ini</dt><dd>{{ $chatMetrics['unread'] }}</dd>
+                <dt>Percakapan baru terbalas</dt><dd>{{ $chatMetrics['answered'] }}</dd>
+                <dt>Rata-rata respons pertama</dt><dd>{{ $chatMetrics['averageSeconds'] === null ? '—' : number_format($chatMetrics['averageSeconds'] / 60, 1, ',', '.').' menit' }}</dd>
+            </dl>
+            <small>Respons pertama untuk percakapan baru yang mendapat balasan sampai akhir periode. Pesan yang sudah dihapus tidak dihitung.</small>
+        </section>
     </div>
     <section class="card trend" id="traffic">
         <div class="heading">
@@ -61,20 +92,23 @@
             </section>
         @endforeach
         <section class="card">
-            <h2>Ringkasan sistem</h2>
+            <h2>Ringkasan keseluruhan · saat ini</h2>
             @foreach($stats as $label => $count)
                 <div class="heading"><span>{{ $label }}</span><b>{{ $count }}</b></div>
             @endforeach
         </section>
     </div>
     <section class="card" id="messages">
-        <h2>Pesan terbaru</h2>
+        <div class="heading">
+            <h2>Pesan terbaru · semua periode</h2>
+            <a class="dashboard-link" href="{{ route('admin.contacts') }}">Lihat semua pesan &rarr;</a>
+        </div>
         <input id="filter" type="search" aria-label="Cari pesan terbaru" placeholder="Cari nama atau subjek dalam 5 pesan terbaru">
         @forelse($messages as $message)
             <div class="row">
                 <b>{{ $message->name }}</b>
-                <span>{{ $message->subject }}</span>
-                <time datetime="{{ $message->created_at?->toAtomString() }}">{{ $message->created_at?->locale('id')->translatedFormat('d M Y') }}</time>
+                <a class="dashboard-link" href="{{ route('admin.contact', $message) }}" aria-label="Buka pesan: {{ $message->subject }}">{{ $message->subject }}</a>
+                <time datetime="{{ $message->created_at?->toAtomString() }}">{{ $message->created_at?->copy()->timezone(config('app.display_timezone'))->locale('id')->translatedFormat('d M Y H:i T') }}</time>
             </div>
         @empty
             <p>Belum ada pesan dari formulir kontak.</p>

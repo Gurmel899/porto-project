@@ -38,7 +38,30 @@
 #copy-email{margin-left:auto;background:var(--tint);gap:5px;padding:8px 10px;font-size:14px;border-radius:9px}
 #copy-email:hover{color:var(--accent)}
 .contact-panel{border-radius:22px;padding:clamp(18px,2.25vw,34px);box-shadow:0 16px 50px #0002,0 0 28px #ff731414}
-.contact-panel h3{font-size:clamp(21px,1.65vw,26px);margin:0 0 20px;letter-spacing:-.025em;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.contact-communication{display:grid;gap:18px;min-width:0}
+.contact-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.contact-method{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:11px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--glass);color:var(--fg)}
+.contact-method:hover,.contact-method:focus-visible{border-color:var(--accent);color:var(--fg)}
+.contact-method>span:last-child{display:grid;gap:6px}
+.contact-method small{font-size:10px;letter-spacing:.08em;font-weight:650;color:var(--soft)}
+.contact-method strong{font-size:17px;line-height:1.2;color:var(--fg)}
+.contact-method>span:last-child>span{font-size:13px;line-height:1.45;color:var(--soft)}
+.contact-method b{font-size:13px;line-height:1.4;color:var(--accent)}
+.contact-method-icon{display:grid;place-items:center;border-radius:10px;width:36px;height:36px;background:var(--tint);border:1px solid var(--line)}
+.contact-method-icon svg{width:20px;height:20px}
+.method-chat .contact-method-icon{background:color-mix(in srgb,#37bd7c 13%,var(--panel));color:#36c982}
+:root.light .method-chat .contact-method-icon{color:#13764b}
+.method-message .contact-method-icon{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent)}
+.contact-panel-note{font-size:15px;line-height:1.5;margin:0 0 10px}
+ #message-form,#message-panel{scroll-margin-top:100px}
+.message-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.message-panel-heading h3{flex:1;min-width:0}
+#message-panel-close{width:40px;min-width:40px;min-height:40px;padding:0;font-size:22px}
+.message-panel-switch{margin-top:18px;text-align:center}
+.message-panel-switch a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:14px}
+.contact-method[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)}
+@media(max-width:540px){.contact-methods{grid-template-columns:minmax(0,1fr)}.contact-method{padding:14px}}
+.contact-panel h3{font-size:clamp(21px,1.65vw,26px);margin:0 0 12px;letter-spacing:-.025em;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .contact-panel h3 svg{color:var(--accent);width:23px;height:23px}
 #message-form label{display:block;margin:17px 0 6px;font-size:15px;font-weight:500}
 .contact-field{position:relative}

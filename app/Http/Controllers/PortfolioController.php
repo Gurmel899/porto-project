@@ -11,6 +11,7 @@ use App\Models\Service;
 use App\Models\Skill;
 use App\Models\Testimonial;
 use App\Models\TimelineEntry;
+use App\Services\AnalyticsRecorder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -84,6 +85,8 @@ class PortfolioController extends Controller
 
             return redirect($target)->withInput()->with('contact_error', 'Pesan belum tersimpan. Silakan coba lagi.');
         }
+
+        app(AnalyticsRecorder::class)->record($request, 'contact');
 
         return redirect($target)->with('contact_success', 'Terima kasih, pesan Anda sudah tersimpan.');
     }

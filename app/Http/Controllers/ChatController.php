@@ -4,20 +4,34 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ChatRequest;
 use App\Models\Conversation;
+use App\Models\PortfolioProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ChatController extends Controller
 {
+    public function visitor(): View
+    {
+        return view('chat.visitor', ['profile' => PortfolioProfile::current()]);
+    }
+
     public function index(Request $request): JsonResponse
     {
-        return $this->history(Conversation::find($request->session()->get('chat_id')));
+        $key = $this->visitorSessionKey($request);
+        $chat = Conversation::find($request->session()->get($key));
+        if (! $chat) {
+            $request->session()->forget($key);
+        }
+
+        return $this->history($chat);
     }
 
     public function store(ChatRequest $request): JsonResponse
     {
-        $chat = Conversation::send($request->session()->get('chat_id'), $request->validated('body'), false);
-        $request->session()->put('chat_id', $chat->id);
+        $key = $this->visitorSessionKey($request);
+        $chat = Conversation::send($request->session()->get($key), $request->validated('body'), false);
+        $request->session()->put($key, $chat->id);
 
         return $this->history($chat);
     }
@@ -39,9 +53,14 @@ class ChatController extends Controller
 
     public function visitorRead(Request $request, int $message): JsonResponse
     {
-        $chat = Conversation::findOrFail($request->session()->get('chat_id'));
+        $chat = Conversation::findOrFail($request->session()->get($this->visitorSessionKey($request)));
 
         return $this->markRead($chat, $message, true);
+    }
+
+    private function visitorSessionKey(Request $request): string
+    {
+        return $request->user()?->can('access-admin') ? 'chat_admin_preview_id' : 'chat_id';
     }
 
     private function markRead(Conversation $conversation, int $message, bool $fromAdmin): JsonResponse

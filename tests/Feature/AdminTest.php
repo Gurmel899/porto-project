@@ -54,7 +54,8 @@ class AdminTest extends TestCase
         $this->assertAuthenticated();
         $this->get('/admin/dashboard')->assertOk()->assertSee('Belum ada pesan');
         ContactMessage::create(['name' => 'Demo', 'email' => 'demo@example.com', 'subject' => '<b>Test</b>', 'message' => 'Pesan pengujian']);
-        $this->get('/admin/dashboard')->assertSee('<b>Test</b>')->assertViewHas('stats', fn ($stats) => array_values($stats) === [1, 1, 1]);
+        $this->get('/admin/dashboard')->assertSee('<b>Test</b>')->assertViewHas('stats', fn ($stats) => $stats['Total pesan formulir'] === 1
+            && $stats['Pesan formulir 7 hari terakhir'] === 1 && $stats['Akun admin'] === 1);
         $this->post('/admin/logout')->assertRedirect('/admin/login');
         $this->assertGuest();
     }
