@@ -30,6 +30,7 @@
             <a class="dashboard-link" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Buka App Password Google &nearr;</a>
         </section>
     @endif
+    @include('admin.monitoring-telemetry')
     <section class="card monitor-runtime">
         <h2>Runtime dan konfigurasi</h2>
         <dl>

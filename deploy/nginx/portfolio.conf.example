@@ -1,7 +1,7 @@
 # Example only; include in nginx http context after adaptation.
 # Requires valid TLS certificate first; not a certificate-generation configuration.
 # Replace portfolio.example.test, /srv/portfolio/current, and PHP-FPM socket.
-log_format portfolio_safe '$time_iso8601 $request_method $uri $status $body_bytes_sent $request_time';
+log_format portfolio_safe '$time_iso8601 $request_method $status $body_bytes_sent $request_time $upstream_http_x_request_id';
 
 server {
     listen 80;

@@ -41,6 +41,7 @@ class SystemMonitor
             'checks' => $checks,
             'totals' => $totals,
             'logs' => $logs,
+            'telemetry' => app(OperationalTelemetry::class)->summary(),
             'runtime' => [
                 'PHP' => PHP_VERSION,
                 'Laravel' => app()->version(),
