@@ -11,10 +11,12 @@ use App\Models\Service;
 use App\Models\Skill;
 use App\Models\Testimonial;
 use App\Models\TimelineEntry;
+use App\Services\AdminTwoFactor;
 use App\Services\AnalyticsRecorder;
+use App\Services\MediaFile;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -30,7 +32,7 @@ class PortfolioController extends Controller
             'profile' => $profile,
             'seo' => $profile->websiteSettings(),
             'timeline' => TimelineEntry::where('published', true)->where('archived', false)
-                ->orderByDesc('kind')->ordered()->get(['kind', 'title', 'organization', 'location', 'started_at', 'ended_at', 'description'])->groupBy('kind'),
+                ->orderByDesc('kind')->ordered()->get()->groupBy('kind'),
             'contact' => $profile->publicContact(),
             'hasCv' => $profile->cvFile() !== null,
             'portraitUrl' => $profile->portraitUrl(),
@@ -49,29 +51,28 @@ class PortfolioController extends Controller
 
     public function skillIcon(Skill $skill): BinaryFileResponse
     {
-        abort_unless(($skill->visible && ! $skill->archived) || auth()->user()?->can('access-admin'), 404);
-        $disk = Storage::disk('local');
-        abort_unless(str_starts_with($skill->icon ?? '', 'skills/') && $disk->exists($skill->icon), 404);
+        abort_unless(($skill->visible && ! $skill->archived) || app(AdminTwoFactor::class)->canPreview(request()), 404);
+        $media = MediaFile::local($skill->icon, 'skills', MediaFile::IMAGE_TYPES);
+        abort_if($media === null, 404);
 
-        return response()->file($disk->path($skill->icon), ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return response()->file($media['path'], ['Content-Type' => $media['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function testimonialPhoto(Testimonial $testimonial): BinaryFileResponse
     {
         abort_unless($testimonial->published && ! $testimonial->archived, 404);
-        $disk = Storage::disk('local');
-        $path = $testimonial->photo_path;
-        abort_unless($path && str_starts_with($path, 'testimonials/') && $disk->exists($path), 404);
+        $media = MediaFile::local($testimonial->photo_path, 'testimonials', MediaFile::IMAGE_TYPES);
+        abort_if($media === null, 404);
 
-        return response()->file($disk->path($path), ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return response()->file($media['path'], ['Content-Type' => $media['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function photo(): BinaryFileResponse
     {
-        $path = PortfolioProfile::current()->photo_path;
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        $media = MediaFile::local(PortfolioProfile::current()->photo_path, 'portfolio/photo', MediaFile::IMAGE_TYPES);
+        abort_if($media === null, 404);
 
-        return response()->file(Storage::disk('local')->path($path), ['X-Content-Type-Options' => 'nosniff']);
+        return response()->file($media['path'], ['Content-Type' => $media['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function store(ContactRequest $request): RedirectResponse
@@ -81,7 +82,8 @@ class PortfolioController extends Controller
         try {
             ContactMessage::create($request->validated());
         } catch (QueryException $exception) {
-            report($exception->getPrevious() ?? $exception);
+            // SQL errors can contain private contact data and bound values.
+            Log::error('Penyimpanan pesan kontak gagal.', ['exception_type' => $exception::class]);
 
             return redirect($target)->withInput()->with('contact_error', 'Pesan belum tersimpan. Silakan coba lagi.');
         }

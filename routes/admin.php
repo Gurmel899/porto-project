@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TimelineController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\ExperienceDocumentController;
 use App\Http\Middleware\AuditAdminActions;
 use App\Http\Middleware\EnsureAdminTwoFactor;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +36,9 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth', 'auth.session', 'can:access-admin', EnsureAdminTwoFactor::class, AuditAdminActions::class])->name('admin.')->group(function () {
         Route::redirect('/', '/admin/dashboard');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
-        Route::get('monitoring', SystemMonitorController::class)->name('monitoring');
+        Route::get('monitoring', SystemMonitorController::class)->middleware('throttle:30,1,monitor-snapshot')->name('monitoring');
+        Route::post('monitoring/smtp', [SystemMonitorController::class, 'smtp'])->middleware('throttle:3,1,monitor-smtp')->name('monitoring.smtp');
+        Route::post('monitoring/queue', [SystemMonitorController::class, 'queue'])->middleware('throttle:3,1,monitor-queue')->name('monitoring.queue');
         Route::get('reports/csv', [ReportExportController::class, 'csv'])->name('report.csv');
         Route::get('reports/pdf', [ReportExportController::class, 'pdf'])->name('report.pdf');
         Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
@@ -64,6 +67,7 @@ Route::prefix('admin')->group(function () {
         Route::resource('certificates', CertificateController::class)->except(['show', 'destroy']);
         Route::patch('certificates/{certificate}/archive', [CertificateController::class, 'archive'])->name('certificates.archive');
         Route::patch('certificates/{certificate}/restore', [CertificateController::class, 'restore'])->name('certificates.restore');
+        Route::get('timeline/work/{entry}/document', ExperienceDocumentController::class)->name('timeline.document');
         Route::prefix('timeline/{kind}')->where(['kind' => 'work|education'])
             ->name('timeline.')->controller(TimelineController::class)->group(function () {
                 Route::get('/', 'index')->name('index');

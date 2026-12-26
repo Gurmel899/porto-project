@@ -6,6 +6,7 @@
         <a class="primary project-action" href="{{ route('admin.projects.create') }}">+ Tambah proyek</a>
     </div>
     <p>Statistik menghitung pembukaan detail dan sesi unik sejak pencatatan dimulai.</p>
+    @include('admin.catalog-filters', ['action' => route('admin.projects.index'), 'label' => 'Cari proyek', 'placeholder' => 'Nama, kategori, atau status proyek'])
     <div class="project-list">
         @forelse($projects as $project)
             <article class="card">
@@ -26,7 +27,10 @@
                 </form>
             </article>
         @empty
-            <p>Belum ada proyek. Tambahkan proyek pertama Anda.</p>
+            <article class="card"><h2>{{ $filters ? 'Tidak ada proyek yang cocok' : 'Belum ada proyek' }}</h2>
+                <p>{{ $filters ? 'Ubah kata pencarian atau status publikasi.' : 'Tambahkan proyek pertama Anda.' }}</p>
+                <a href="{{ $filters ? route('admin.projects.index') : route('admin.projects.create') }}">{{ $filters ? 'Reset filter' : '+ Tambah proyek' }}</a>
+            </article>
         @endforelse
     </div>
     @include('admin.pager', ['pages' => $projects])

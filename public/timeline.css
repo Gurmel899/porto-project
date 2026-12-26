@@ -1,9 +1,23 @@
-#home ~ #timeline{display:block}
+#home ~ #timeline,#home ~ #education{display:block}
+.journey-heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:clamp(28px,4vw,48px)}
+.journey-heading h2{margin:14px 0;max-width:18ch}
+.journey-heading p{color:var(--soft);max-width:55ch}
+.journey-kicker,.journey-count,.timeline-status{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+.journey-kicker{color:var(--accent);font-weight:600}
+.journey-kicker svg,.timeline-document svg{width:18px;height:18px;flex-shrink:0}
+.journey-count{flex:none;color:var(--soft)}
+.timeline-panel{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:clamp(18px,4vw,48px)}
+.timeline-content{min-width:0}
+.timeline-content h3{margin:0 0 8px;font-size:clamp(22px,2vw,30px);line-height:1.25;letter-spacing:-.025em}
+.timeline-content .timeline-place{font-weight:600}
+.timeline-place span{color:var(--soft);font-weight:400}
+.timeline-status{margin-top:10px;color:var(--accent)}
+.timeline-document{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;padding:0 13px;border:1px solid var(--line);border-radius:10px;color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+.timeline-document:hover,.timeline-document:focus-visible{border-color:var(--accent);text-decoration:underline}
+@media(max-width:650px){.journey-heading{align-items:flex-start;flex-direction:column}.timeline-panel{grid-template-columns:minmax(0,1fr)}.timeline-status{margin:0}.timeline-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}}
 .timeline-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px);margin-top:clamp(30px,4vw,54px)}
 .timeline-group{min-width:0}
 .timeline-group:only-child{grid-column:1/-1;max-width:840px;width:100%}
-.timeline-group h3{display:flex;align-items:center;gap:14px;margin:0 0 24px;font-size:clamp(22px,2vw,28px);letter-spacing:-.025em}
-.timeline-group h3 svg{flex:none;color:var(--accent);width:26px;height:26px}
 .timeline-group ol{list-style:none;margin:0;padding:0 0 0 12px}
 .timeline-group li{position:relative;padding:0 0 24px clamp(20px,2vw,32px)}
 .timeline-group li:last-child{padding-bottom:0}

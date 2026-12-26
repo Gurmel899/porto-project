@@ -16,7 +16,7 @@ retensi dan kapasitas penyimpanan.
 Arsip mencakup:
 - database.dump, PostgreSQL custom format (schema dan data, tanpa owner/ACL
   spesifik dan tanpa data tabel sesi, reset password, cache, dan antrean)
-- media/, salinan folder portfolio, projects, certificates, skills, seo, testimonials
+- media/, salinan folder portfolio, projects, certificates, skills, seo, testimonials, experience (termasuk dokumen pengalaman privat)
   dari disk local
 - manifest.json, metadata format, timestamp UTC, SHA-256 database, jumlah file media
 

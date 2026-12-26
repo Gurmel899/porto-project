@@ -3,27 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\Certificate;
-use Illuminate\Support\Facades\Storage;
+use App\Services\AdminTwoFactor;
+use App\Services\MediaFile;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CertificateFileController
 {
-    public function __invoke(Certificate $certificate): StreamedResponse
+    public function __invoke(Certificate $certificate): BinaryFileResponse
     {
-        abort_unless(($certificate->published && ! $certificate->archived) || auth()->user()?->can('access-admin'), 404);
-        $disk = Storage::disk('local');
-        abort_unless(str_starts_with($certificate->path, 'certificates/') && $disk->exists($certificate->path), 404);
+        abort_unless(($certificate->published && ! $certificate->archived) || app(AdminTwoFactor::class)->canPreview(request()), 404);
+        $media = MediaFile::local($certificate->path, 'certificates', MediaFile::DOCUMENT_TYPES);
+        abort_if($media === null, 404);
         $headers = ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff'];
 
         if (request()->routeIs('certificates.image')) {
-            abort_unless(in_array($disk->mimeType($certificate->path), ['image/png', 'image/jpeg', 'image/webp'], true), 404);
+            abort_unless(in_array($media['mime'], MediaFile::IMAGE_TYPES, true), 404);
 
-            return $disk->response($certificate->path, null, $headers);
+            return response()->file($media['path'], ['Content-Type' => $media['mime']] + $headers);
         }
 
-        $name = (Str::slug($certificate->title) ?: 'sertifikat').'.'.$certificate->extension;
+        $extension = match ($media['mime']) {
+            'application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
+        };
+        $name = (Str::slug($certificate->title) ?: 'sertifikat').'.'.$extension;
 
-        return $disk->download($certificate->path, $name, $headers);
+        return response()->download($media['path'], $name, ['Content-Type' => 'application/octet-stream'] + $headers);
     }
 }

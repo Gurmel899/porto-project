@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Rules\SafePasswordLength;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -23,7 +24,7 @@ class CreateAdmin extends Command
         $validator = Validator::make($data, [
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|string|min:12|max:72|confirmed',
+            'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed', new SafePasswordLength],
         ]);
         if ($validator->fails()) {
             $this->error($validator->errors()->first());

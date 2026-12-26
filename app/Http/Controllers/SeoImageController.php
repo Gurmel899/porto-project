@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\PortfolioProfile;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaFile;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SeoImageController
@@ -11,9 +11,9 @@ class SeoImageController
     public function __invoke(string $image): BinaryFileResponse
     {
         $path = PortfolioProfile::current()->seo[$image] ?? null;
-        $disk = Storage::disk('local');
-        abort_unless($path && str_starts_with($path, 'seo/') && $disk->exists($path), 404);
+        $media = MediaFile::local($path, 'seo', $image === 'favicon' ? ['image/png'] : ['image/jpeg', 'image/png']);
+        abort_if($media === null, 404);
 
-        return response()->file($disk->path($path), ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=3600']);
+        return response()->file($media['path'], ['Content-Type' => $media['mime'], 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'public, max-age=3600']);
     }
 }

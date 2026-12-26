@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\MediaFile;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class PortfolioProfile extends Model
 {
@@ -66,20 +66,26 @@ class PortfolioProfile extends Model
 
     public function cvFile(): ?string
     {
-        $path = Storage::disk('local')->path($this->cv_path ?? 'portfolio/cv.pdf');
-        if (is_file($path)) {
-            return $path;
+        if ($this->cv_path) {
+            $media = $this->cv_path === 'portfolio/cv.pdf'
+                ? MediaFile::local($this->cv_path, 'portfolio', ['application/pdf'])
+                : MediaFile::local($this->cv_path, 'portfolio/cv', ['application/pdf']);
+
+            return $media['path'] ?? null;
         }
 
-        return ! $this->cv_path && is_file(public_path('cv.pdf')) ? public_path('cv.pdf') : null;
+        $media = MediaFile::local('portfolio/cv.pdf', 'portfolio', ['application/pdf'])
+            ?? MediaFile::bundled('cv.pdf', ['application/pdf']);
+
+        return $media['path'] ?? null;
     }
 
     public function portraitUrl(): ?string
     {
-        if ($this->photo_path && Storage::disk('local')->exists($this->photo_path)) {
+        if (MediaFile::local($this->photo_path, 'portfolio/photo', MediaFile::IMAGE_TYPES)) {
             return route('profile.photo', ['v' => $this->updated_at->timestamp]);
         }
 
-        return is_file(public_path('profile.webp')) ? asset('profile.webp') : null;
+        return MediaFile::bundled('profile.webp', ['image/webp']) ? asset('profile.webp') : null;
     }
 }

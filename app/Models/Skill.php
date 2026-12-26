@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Services\MediaFile;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class Skill extends Model
 {
@@ -20,9 +20,14 @@ class Skill extends Model
             return null;
         }
         if (str_starts_with($this->icon, 'skills/')) {
-            return Storage::disk('local')->exists($this->icon) ? route('skill.icon', $this) : null;
+            return MediaFile::local($this->icon, 'skills', MediaFile::IMAGE_TYPES) ? route('skill.icon', $this) : null;
         }
 
-        return is_file(public_path('icons/skills/'.$this->icon)) ? asset('icons/skills/'.$this->icon) : null;
+        if (! preg_match('/\A[A-Za-z0-9_-]+\.(svg|png|jpg|jpeg|webp)\z/D', $this->icon)) {
+            return null;
+        }
+
+        return MediaFile::bundled('icons/skills/'.$this->icon, ['image/svg+xml', ...MediaFile::IMAGE_TYPES])
+            ? asset('icons/skills/'.$this->icon) : null;
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\CertificateFileController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CvController;
+use App\Http\Controllers\ExperienceDocumentController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProjectMediaController;
 use App\Http\Controllers\RecordEventController;
@@ -22,6 +23,8 @@ Route::post('/contact', [PortfolioController::class, 'store'])->middleware('thro
 
 Route::get('/certificates/{certificate}/image', CertificateFileController::class)->name('certificates.image');
 Route::get('/certificates/{certificate}/download', CertificateFileController::class)->name('certificates.download');
+
+Route::get('/experience/{entry}/document', ExperienceDocumentController::class)->name('experience.document');
 
 Route::get('/cv', [CvController::class, 'show'])->name('cv.show');
 Route::get('/cv/download', [CvController::class, 'download'])->name('cv.download');

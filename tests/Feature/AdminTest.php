@@ -6,6 +6,7 @@ use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -72,5 +73,39 @@ class AdminTest extends TestCase
         $this->assertSame('new@example.com', $admin->email);
         $this->assertTrue(Hash::check('password-changed', $admin->password));
         $this->get('/admin/dashboard')->assertOk();
+    }
+
+    public function test_login_account_limit_is_shared_across_ip_addresses(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $key = 'admin-login-account:'.hash('sha256', mb_strtolower($admin->email));
+        RateLimiter::increment($key, 300, 9);
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
+            ->post('/admin/login', ['email' => $admin->email, 'password' => 'wrong'])
+            ->assertSessionHasErrors('email');
+        $this->assertSame(10, RateLimiter::attempts($key));
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.11'])
+            ->post('/admin/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertStatus(429);
+        $this->assertGuest();
+    }
+
+    public function test_bcrypt_rejects_new_password_over_72_bytes_even_below_72_characters(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $longPassword = str_repeat('é', 40);
+        $this->actingAs($admin)->patch('/admin/account', [
+            'name' => $admin->name, 'email' => $admin->email, 'current_password' => 'password',
+            'password' => $longPassword, 'password_confirmation' => $longPassword,
+        ])->assertSessionHasErrors('password');
+        $this->assertTrue(Hash::check('password', $admin->fresh()->password));
+
+        $this->artisan('admin:create')
+            ->expectsQuestion('Nama', 'Synthetic admin')
+            ->expectsQuestion('Email', 'synthetic@example.test')
+            ->expectsQuestion('Kata sandi (12-72 karakter)', $longPassword)
+            ->expectsQuestion('Ulangi kata sandi', $longPassword)
+            ->assertFailed();
+        $this->assertDatabaseCount('users', 1);
     }
 }

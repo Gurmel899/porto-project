@@ -1,4 +1,4 @@
-@php($links = ['home'=>'Beranda','about'=>'Profil', ...($timeline->isNotEmpty() ? ['timeline'=>'Perjalanan'] : []), 'skills'=>'Keahlian',...($services->isNotEmpty() ? ['services'=>'Layanan'] : []), 'projects'=>'Proyek','certificates'=>'Sertifikat',...($testimonials->isNotEmpty() ? ['testimonials'=>'Testimoni'] : []), 'contact'=>'Kontak'])
+@php($links = ['home'=>'Beranda','about'=>'Profil', ...($timeline->has('work') ? ['timeline'=>'Pengalaman'] : ($timeline->has('education') ? ['timeline'=>'Pendidikan'] : [])), ...($timeline->has('work') && $timeline->has('education') ? ['education'=>'Pendidikan'] : []), 'skills'=>'Keahlian',...($services->isNotEmpty() ? ['services'=>'Layanan'] : []), 'projects'=>'Proyek','certificates'=>'Sertifikat',...($testimonials->isNotEmpty() ? ['testimonials'=>'Testimoni'] : []), 'contact'=>'Kontak'])
 <header>
     <a class="brand" href="#home"><b>{{ $seo['brand'] }}</b></a>
     <nav>@foreach($links as $id => $label)<a href="#{{ $id }}">{{ $label }}</a>@endforeach</nav>

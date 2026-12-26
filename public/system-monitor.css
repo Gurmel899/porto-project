@@ -20,3 +20,27 @@
 .monitor-disclaimer{font-size:13px}
 @media(max-width:1050px){.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.monitor-grid{grid-template-columns:1fr}}
+
+.monitor-eyebrow{margin:0 0 6px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em}
+.monitor-controls,.monitor-snapshot{display:grid;gap:14px}
+.monitor-controls h2,.monitor-controls p,.monitor-howto h2{margin:0}
+.monitor-controls p{color:var(--dim)}
+.monitor-actions{display:flex;flex-wrap:wrap;gap:10px}
+.monitor-actions form{margin:0}
+.monitor-actions button{min-height:44px}
+.monitor-auto{display:flex;gap:10px;align-items:center;font-size:14px}
+.monitor-auto input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.monitor-snapshot-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.monitor-snapshot-heading p{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.monitor-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.monitor-summary-card{display:flex;flex-direction:column;gap:4px;padding:16px}
+.monitor-summary-card strong{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.monitor-summary-card span{color:var(--dim);font-size:14px}
+.monitor-check p{overflow-wrap:anywhere;line-height:1.5}
+.monitor-logs table caption{text-align:left;color:var(--dim);margin:0 0 8px;font-size:13px}
+.monitor-log-counts small{display:block;line-height:1.3;color:var(--dim)}
+.monitor-command{display:block;overflow-x:auto;white-space:nowrap;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+@media(max-width:760px){.monitor-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-actions form{flex:1 1 180px}.monitor-actions button{width:100%}}
+@media(max-width:420px){.monitor-summary-card{padding:12px}.monitor-summary-card strong{font-size:26px}.monitor-summary-card span{font-size:12px}}
+
+.monitor-log-detail{min-width:180px}.monitor-log-detail summary{cursor:pointer;color:var(--accent);font-weight:600}.monitor-log-detail p{margin:8px 0;overflow-wrap:anywhere}.monitor-log-detail small{color:var(--dim)}

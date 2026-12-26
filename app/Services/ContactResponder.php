@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\ContactMessage;
 use Illuminate\Mail\Message;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
+use Symfony\Component\Mime\Exception\ExceptionInterface as MimeException;
 
 class ContactResponder
 {
@@ -40,8 +42,9 @@ class ContactResponder
                 $message->to($contact->email)->subject($subject);
             });
             $reply->status = $sent ? 'sent' : 'failed';
-        } catch (TransportExceptionInterface $exception) {
-            report($exception);
+        } catch (TransportExceptionInterface|MimeException $exception) {
+            // Provider messages may include addresses, authentication details or message contents.
+            Log::error('Pengiriman balasan email gagal.', ['exception_type' => $exception::class]);
             $reply->status = 'failed';
         }
         $reply->save();

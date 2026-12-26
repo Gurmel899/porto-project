@@ -43,7 +43,7 @@
                 if (!response.ok || !(await response.json()).ok) throw new Error('Read receipt rejected');
             });
             incoming.forEach(line => delete line.dataset.unread);
-            if (isAdmin) document.querySelector('.thread[aria-current] b')?.remove();
+            if (isAdmin) document.querySelector('.thread[aria-current] .thread-unread')?.remove();
         } catch {
             status.textContent = uncertainSend ? uncertainMessage : 'Status baca belum tersimpan. Akan dicoba lagi.';
         } finally {

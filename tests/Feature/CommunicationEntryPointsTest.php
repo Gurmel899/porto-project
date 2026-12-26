@@ -50,6 +50,7 @@ class CommunicationEntryPointsTest extends TestCase
         $visitor = Conversation::send(null, 'Pesan pengunjung', false);
         $this->withSession(['chat_id' => $visitor->id])
             ->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get('/admin/dashboard')->assertOk();
 
         $this->getJson('/chat')->assertOk()->assertJsonCount(0, 'messages');
         $this->postJson('/chat', ['body' => 'Pesan uji admin'])->assertOk()

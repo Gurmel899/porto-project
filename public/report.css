@@ -13,3 +13,18 @@
 .report-facts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:10px 0 14px}
 .report-facts dt{min-width:0}
 .report-facts dd{margin:0;text-align:right;font-weight:700}
+.dashboard-task-queue{margin:24px 0}
+.dashboard-task-queue h2{margin:0}
+.queue-note{font-size:13px;color:var(--dim)}
+.dashboard-queue-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.dashboard-queue-grid .queue-link{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-width:0;padding:18px;position:relative;text-decoration:none;transition:border-color .18s}
+.queue-link:hover{border-color:var(--accent);color:var(--text)}
+.queue-link strong{font-size:clamp(25px,3vw,34px);line-height:1.15;grid-row:2;grid-column:1/-1;font-variant-numeric:tabular-nums}
+.queue-link>span:not(.queue-icon,.queue-arrow){font-weight:500;font-size:13px;grid-column:1/-1;color:var(--dim)}
+.queue-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--bg);color:var(--accent)}
+.queue-arrow{color:var(--accent);font-size:20px;justify-self:end}
+.dashboard-recent-message{min-width:0;display:grid;gap:4px}
+.recent-status{font-size:12px;color:var(--dim)}
+.recent-status.is-pending{color:var(--accent)}
+@media(max-width:1150px){.dashboard-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.dashboard-queue-grid .queue-link{padding:13px}.queue-link>span:not(.queue-icon,.queue-arrow){font-size:12px}}

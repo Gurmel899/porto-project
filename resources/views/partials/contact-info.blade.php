@@ -6,7 +6,7 @@
         @if(!empty($contact['email']))
             <div class="contact-link">
                 <span class="contact-icon"><x-footer-icon name="mail" /></span>
-                <a href="mailto:{{ $contact['email'] }}">Email<small id="public-email">{{ $contact['email'] }}</small></a>
+                <a href="mailto:{{ rawurlencode(\Illuminate\Support\Str::beforeLast($contact['email'], '@')).'@'.rawurlencode(\Illuminate\Support\Str::afterLast($contact['email'], '@')) }}">Email<small id="public-email">{{ $contact['email'] }}</small></a>
                 <button id="copy-email" type="button"><x-footer-icon name="copy" /><span aria-live="polite">Salin</span></button>
             </div>
         @endif

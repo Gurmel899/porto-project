@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Certificate;
+use App\Models\Conversation;
+use App\Models\Project;
+use App\Models\Skill;
 use App\Models\User;
 use App\Services\AdminTwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminSecurityTest extends TestCase
@@ -144,6 +151,47 @@ class AdminSecurityTest extends TestCase
         $this->assertTrue($service->consume($admin->fresh(), $new[0]));
     }
 
+    public function test_draft_media_requires_current_two_factor_session(): void
+    {
+        Storage::fake('local');
+        $service = app(AdminTwoFactor::class);
+        $admin = User::factory()->create(['is_admin' => true]);
+        $certificate = new Certificate([
+            'title' => 'Draft document', 'issuer' => 'Issuer', 'category' => 'Other', 'issued_on' => '2025-01-01',
+            'published' => false,
+        ]);
+        $certificate->forceFill(['path' => 'certificates/example.pdf', 'extension' => 'pdf'])->save();
+        $project = Project::firstOrFail();
+        $project->forceFill(['published' => false, 'thumbnail' => 'projects/example.png'])->save();
+        $skill = Skill::firstOrFail();
+        $skill->forceFill(['visible' => false, 'icon' => 'skills/example.png'])->save();
+        Storage::disk('local')->put('certificates/example.pdf', '%PDF-1.4');
+        Storage::disk('local')->put('projects/example.png', UploadedFile::fake()->image('project.png')->getContent());
+        Storage::disk('local')->put('skills/example.png', UploadedFile::fake()->image('skill.png')->getContent());
+        $urls = [route('certificates.download', $certificate), route('project.media', [$project, 'cover']), route('skill.icon', $skill)];
+        $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk();
+        }
+        $admin->two_factor_secret = $service->generateSecret();
+        $admin->save();
+        $this->actingAs($admin);
+        foreach ($urls as $url) {
+            $this->get($url)->assertNotFound();
+        }
+        $this->withSession([AdminTwoFactor::VERIFIED => $service->marker($admin)]);
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk();
+        }
+        $certificate->update(['published' => true]);
+        $project->update(['published' => true]);
+        $skill->update(['visible' => true]);
+        auth()->logout();
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
     public function test_audit_contains_only_safe_activity_metadata(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
@@ -158,5 +206,60 @@ class AdminSecurityTest extends TestCase
         $this->assertStringNotContainsString($admin->email, $all);
         $this->post('/admin/logout')->assertRedirect('/admin/login');
         $this->assertDatabaseHas('admin_audit_logs', ['user_id' => $admin->id, 'event' => 'logout']);
+    }
+
+    public function test_password_change_revokes_stale_draft_and_preview_chat_session(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['is_admin' => true]);
+        $certificate = new Certificate([
+            'title' => 'Test private file', 'issuer' => 'Test issuer', 'category' => 'Other', 'issued_on' => '2025-01-01',
+            'published' => false,
+        ]);
+        $certificate->forceFill(['path' => 'certificates/example.pdf', 'extension' => 'pdf'])->save();
+        Storage::disk('local')->put('certificates/example.pdf', '%PDF-1.4');
+        $chat = Conversation::send(null, 'Synthetic private preview', false);
+
+        // Login must bind the password before the first request to the admin middleware.
+        $this->post('/admin/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect('/admin/dashboard');
+        $this->assertIsString(session('password_hash_web'));
+        $url = route('certificates.download', $certificate);
+        $this->get($url)->assertOk();
+        $this->withSession(['chat_admin_preview_id' => $chat->id])->getJson('/chat')->assertJsonPath('messages.0.body', 'Synthetic private preview');
+
+        // Simulate a password change from another authenticated device.
+        $admin->password = 'another-test-password';
+        $admin->save();
+        $this->actingAs($admin->fresh());
+        $this->get($url)->assertNotFound();
+        $this->getJson('/chat')->assertUnauthorized();
+    }
+
+    public function test_disabling_two_factor_revokes_sessions_from_before_enrollment(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $service = app(AdminTwoFactor::class);
+        $oldHash = $admin->getAuthPassword();
+        $oldSessionHash = auth()->guard()->hashPasswordForCookie($oldHash);
+        $codes = $service->codes();
+        $admin->two_factor_secret = $service->generateSecret();
+        $admin->two_factor_recovery_hashes = $service->recoveryHashes($codes);
+        $admin->save();
+        $this->actingAs($admin)->withSession([
+            AdminTwoFactor::VERIFIED => $service->marker($admin),
+            'password_hash_web' => $oldSessionHash,
+        ])->post('/admin/security/two-factor/disable', [
+            'current_password' => 'password', 'code' => $codes[0],
+        ])->assertRedirect('/admin/security');
+
+        $admin->refresh();
+        $this->assertNull($admin->two_factor_secret);
+        $this->assertNotSame($oldHash, $admin->getAuthPassword());
+        $this->assertTrue(Hash::check('password', $admin->getAuthPassword()));
+        $this->get('/admin/dashboard')->assertOk();
+
+        // Another already-authenticated session still carries the former hash.
+        $this->withSession(['password_hash_web' => $oldSessionHash])->get('/admin/dashboard')->assertRedirect('/admin/login');
+        $this->assertGuest();
     }
 }

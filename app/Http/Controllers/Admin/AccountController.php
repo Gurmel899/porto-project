@@ -29,7 +29,7 @@ class AccountController extends Controller
         }
 
         $user->save();
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         if ($user->two_factor_secret) {
             $request->session()->put(AdminTwoFactor::VERIFIED, app(AdminTwoFactor::class)->marker($user));
         }

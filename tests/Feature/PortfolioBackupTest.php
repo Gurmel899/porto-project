@@ -65,6 +65,7 @@ class PortfolioBackupTest extends TestCase
     public function test_backup_and_download_require_password_and_create_private_zip(): void
     {
         Storage::disk('local')->put('portfolio/demo.txt', 'fake-media');
+        Storage::disk('local')->put('experience/'.str_repeat('a', 40).'.pdf', 'fake-private-document');
         Storage::disk('local')->put('unrelated/secret.txt', 'not-to-be-backed-up');
 
         $this->actingAs(User::factory()->create(['is_admin' => true]))
@@ -85,9 +86,10 @@ class PortfolioBackupTest extends TestCase
         $this->assertSame('fake-dump-for-unit-tests', $zip->getFromName('database.dump'));
         $this->assertSame('fake-media', $zip->getFromName('media/portfolio/demo.txt'));
         $this->assertFalse($zip->getFromName('media/unrelated/secret.txt'));
+        $this->assertSame('fake-private-document', $zip->getFromName('media/experience/'.str_repeat('a', 40).'.pdf'));
         $manifest = json_decode($zip->getFromName('manifest.json'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(hash('sha256', 'fake-dump-for-unit-tests'), $manifest['database_sha256']);
-        $this->assertSame(1, $manifest['media_files']);
+        $this->assertSame(2, $manifest['media_files']);
         $zip->close();
 
         $url = route('admin.backups.download', $name);

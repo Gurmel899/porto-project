@@ -1,0 +1,24 @@
+; Example PHP 8.4 FPM pool; not installed automatically.
+; Create dedicated runtime user/group and adjust web-server socket group.
+[portfolio]
+user = portfolio
+group = portfolio
+listen = /run/php/portfolio-php8.4-fpm.sock
+listen.owner = portfolio
+listen.group = www-data
+listen.mode = 0660
+
+pm = ondemand
+pm.max_children = 4
+pm.process_idle_timeout = 10s
+pm.max_requests = 500
+
+clear_env = yes
+security.limit_extensions = .php
+catch_workers_output = yes
+php_admin_flag[display_errors] = off
+php_admin_value[upload_max_filesize] = 2M
+php_admin_value[post_max_size] = 9M
+php_admin_value[memory_limit] = 256M
+php_admin_value[max_execution_time] = 210
+request_terminate_timeout = 240s
