@@ -26,7 +26,7 @@ class InboxController
             'unread_contacts' => ContactMessage::whereNull('read_at')->count(),
             'unanswered' => ContactMessage::doesntHave('sentReplies')->count(),
             'count' => (int) $messages->total,
-            'waiting' => $this->awaitingReply(Conversation::query())->count(),
+            'waiting' => Conversation::awaitingReply()->count(),
             'latest' => $messages->latest === null ? null : (int) $messages->latest,
         ])->header('Cache-Control', 'private, no-store');
     }
@@ -60,17 +60,6 @@ class InboxController
             ->header('X-Portfolio-Partial', 'inbox-threads');
     }
 
-    private function awaitingReply(Builder $query): Builder
-    {
-        return $query->where('closed', false)->whereHas('messages', $this->latestVisitorMessage(...));
-    }
-
-    private function latestVisitorMessage(Builder $messages): Builder
-    {
-        return $messages->where('from_admin', false)
-            ->whereRaw('chat_messages.id = (select max(m.id) from chat_messages as m where m.conversation_id = conversations.id)');
-    }
-
     private function searchPattern(string $search): string
     {
         return '%'.strtr(mb_strtolower($search), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
@@ -80,7 +69,7 @@ class InboxController
     {
         $unread = fn (Builder $q) => $q->where('from_admin', false)->whereNull('read_at');
         $query = Conversation::withCount(['messages as unread' => $unread])
-            ->withExists(['messages as waiting' => $this->latestVisitorMessage(...)]);
+            ->withExists(['messages as waiting' => Conversation::latestVisitorMessage(...)]);
 
         if (isset($filters['q'])) {
             $pattern = $this->searchPattern($filters['q']);
@@ -97,7 +86,7 @@ class InboxController
         match ($filters['status'] ?? null) {
             'active' => $query->where('closed', false),
             'closed' => $query->where('closed', true),
-            'waiting' => $this->awaitingReply($query),
+            'waiting' => $query->awaitingReply(),
             default => null,
         };
         match ($filters['read'] ?? null) {
@@ -106,11 +95,9 @@ class InboxController
             default => null,
         };
 
-        if ($visitorList) {
-            $query->addSelect(['latest_incoming' => ChatMessage::select('body')
-                ->whereColumn('conversation_id', 'conversations.id')
-                ->where('from_admin', false)->latest('id')->limit(1)]);
-        }
+        $query->addSelect(['latest_incoming' => ChatMessage::select('body')
+            ->whereColumn('conversation_id', 'conversations.id')
+            ->where('from_admin', false)->latest('id')->limit(1)]);
 
         return $query->latest('updated_at')->latest('id')->simplePaginate(20)
             ->withPath($visitorList ? route('admin.inbox.visitors') : route('admin.inbox', ['conversation' => $selectedId]))

@@ -33,19 +33,17 @@
     },
     "scripts": {
         "setup": [
-            "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install --ignore-scripts",
-            "npm run build"
+            "@php -r \"if (file_exists('.env') || is_link('.env')) { fwrite(STDERR, 'Existing .env preserved. See README.md for setup.'); exit(1); }\"",
+            "composer install --no-interaction",
+            "@php -r \"if (file_exists('.env') || is_link('.env') || !copy('.env.example', '.env')) { fwrite(STDERR, 'Cannot safely create .env.'); exit(1); } chmod('.env', 0600);\"",
+            "@php artisan key:generate --ansi",
+            "@php -r \"echo 'Configure database manually, review migrations and see README.md. No migration or NPM install was run.' . PHP_EOL;\""
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
         "test": [
-            "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
         "post-autoload-dump": [

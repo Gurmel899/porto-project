@@ -86,6 +86,37 @@ class CommunicationFiltersTest extends TestCase
             ->assertViewHas('contacts', fn ($contacts) => str_contains($contacts->nextPageUrl(), 'reply=unanswered'));
     }
 
+    public function test_inbox_previews_are_bounded_and_unread_and_waiting_markers_are_distinct(): void
+    {
+        $chat = Conversation::send(null, 'Awal pesan '.str_repeat('a', 220).' bagian akhir privat', false);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get(route('admin.inbox', $chat))->assertOk()
+            ->assertSee('Awal pesan')
+            ->assertDontSee('bagian akhir privat')
+            ->assertSee('class="thread-unread"', false)
+            ->assertSee('class="thread-waiting"', false);
+        $this->get(route('admin.inbox.threads', ['selected' => $chat->id]))->assertOk()
+            ->assertSee('Awal pesan')
+            ->assertDontSee('bagian akhir privat');
+    }
+
+    public function test_contact_list_previews_long_message_and_detail_retains_full_text(): void
+    {
+        $contact = ContactMessage::create([
+            'name' => 'Pengirim',
+            'email' => 'pengirim@example.test',
+            'subject' => 'Dokumen lanjutan',
+            'message' => 'Awal pesan '.str_repeat('x', 400).' Akhir pesan lengkap',
+        ]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->get(route('admin.contacts'))->assertOk()
+            ->assertSee('Awal pesan')
+            ->assertDontSee('Akhir pesan lengkap')
+            ->assertSee(route('admin.contact', $contact));
+        $this->get(route('admin.contact', $contact))->assertOk()
+            ->assertSee('Akhir pesan lengkap');
+    }
+
     public function test_filters_are_admin_only_and_validation_rejects_malformed_values(): void
     {
         $this->get('/admin/contacts?q=hello')->assertRedirect('/admin/login');

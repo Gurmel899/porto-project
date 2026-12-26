@@ -14,7 +14,7 @@ class ContactReplyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required', 'string', 'max:5000'],
+            'body' => ['required', 'string', 'max:5000', 'not_regex:/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/'],
             'submission' => ['required', 'uuid'],
         ];
     }

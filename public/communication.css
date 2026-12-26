@@ -5,3 +5,37 @@
 .communication-actions button{min-height:42px;padding:8px 12px;white-space:nowrap}
 @media(max-width:1120px){.communication-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.communication-filters{grid-template-columns:minmax(0,1fr)}}
+/* Inbox summaries and contact detail; independent of public chat styling. */
+.inbox-thread-panel{align-self:start}
+.inbox-thread-panel h2{margin:0}
+.inbox-thread-panel .heading{margin-bottom:14px}
+.inbox-thread-panel #inbox-threads{max-height: min(72dvh,740px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:1px 5px 3px 1px}
+.inbox-thread-panel .thread{border:1px solid var(--line);padding:12px;margin-bottom:9px}
+.inbox-thread-panel .thread:hover{border-color:var(--accent)}
+.inbox-thread-panel .thread[aria-current]{background:var(--bg);color:var(--text);border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.inbox .thread-title,.visitor-inbox .thread-title{display:block;margin-bottom:3px}
+.inbox .visitor-preview,.visitor-inbox .visitor-preview{font-size:13px;color:var(--dim);margin:6px 0;white-space:pre-wrap}
+.thread-labels{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.inbox .thread-labels b,.visitor-inbox .thread-labels b{display:inline-block;margin:0;padding:3px 7px;border-radius:6px;border:1px solid var(--line);font-size:11px;color:var(--accent);font-weight:600}
+.inbox-chat-panel{min-width:0;align-self:start}
+.inbox-mobile-back{display:none;margin:0 0 12px;padding:7px 0}
+.contact-list{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:stretch}
+.contact-summary{display:flex;flex-direction:column;gap:9px;min-width:0}
+.contact-summary.contact-unread{border-inline-start:3px solid var(--accent)}
+.contact-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.contact-meta time{font-size:12px}
+.contact-statuses{display:flex;flex-wrap:wrap;gap:5px}
+.contact-status{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--dim);font-weight:600}
+.contact-status.status-pending{border-color:var(--accent);color:var(--accent)}
+.contact-summary h2{margin:0;font-size:18px}
+.contact-sender{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.contact-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;line-height:1.55}
+.contact-open{align-self:flex-start;margin-top:auto;color:var(--accent);font-weight:600;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.contact-list>.heading{grid-column:1/-1}
+.contact-detail{max-width:920px}
+.contact-detail .fields h2{margin:0}
+.contact-detail .fields p{margin:0}
+.contact-detail .contact-submit{display:flex;justify-content:flex-end}
+.contact-detail .contact-submit button{min-width:min(100%,180px)}
+@media(max-width:960px){.inbox-chat-panel{grid-row:1}.inbox-mobile-back{display:inline-block}.inbox-thread-panel #inbox-threads{max-height:unset;overflow:visible;padding:0;scrollbar-gutter:auto}}
+@media(max-width:600px){.contact-detail .contact-submit button{width:100%}.contact-summary .contact-open{min-height:44px;display:flex;align-items:center}}

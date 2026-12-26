@@ -1,0 +1,22 @@
+# Example only. Replace CLI path, service account and release path first.
+[Unit]
+Description=Portfolio dedicated monitoring queue worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/srv/portfolio/current
+ExecStart=/usr/bin/php8.4 artisan queue:work --queue=portfolio-monitoring --sleep=3 --tries=1 --timeout=15 --memory=128 --max-time=3600
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

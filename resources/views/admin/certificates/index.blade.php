@@ -6,6 +6,7 @@
         <a class="primary project-action" href="{{ route('admin.certificates.create') }}">+ Tambah sertifikat</a>
     </div>
     <p>Statistik mencatat pembukaan detail dan sesi unik di halaman publik.</p>
+    @include('admin.catalog-filters', ['action' => route('admin.certificates.index'), 'label' => 'Cari sertifikat', 'placeholder' => 'Nama, penerbit, atau kategori'])
     <div class="project-list">
         @forelse($certificates as $certificate)
             <article class="card">
@@ -26,7 +27,10 @@
                 </form>
             </article>
         @empty
-            <p>Belum ada sertifikat. Tambahkan sertifikat pertama Anda.</p>
+            <article class="card"><h2>{{ $filters ? 'Tidak ada sertifikat yang cocok' : 'Belum ada sertifikat' }}</h2>
+                <p>{{ $filters ? 'Ubah kata pencarian atau status publikasi.' : 'Tambahkan sertifikat pertama Anda.' }}</p>
+                <a href="{{ $filters ? route('admin.certificates.index') : route('admin.certificates.create') }}">{{ $filters ? 'Reset filter' : '+ Tambah sertifikat' }}</a>
+            </article>
         @endforelse
     </div>
     @include('admin.pager', ['pages' => $certificates])

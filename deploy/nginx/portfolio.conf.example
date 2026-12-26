@@ -1,0 +1,54 @@
+# Example only; include in nginx http context after adaptation.
+# Requires valid TLS certificate first; not a certificate-generation configuration.
+# Replace portfolio.example.test, /srv/portfolio/current, and PHP-FPM socket.
+log_format portfolio_safe '$time_iso8601 $request_method $uri $status $body_bytes_sent $request_time';
+
+server {
+    listen 80;
+    server_name portfolio.example.test;
+    if ($host != portfolio.example.test) { return 444; }
+    return 308 https://portfolio.example.test$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name portfolio.example.test;
+    if ($host != portfolio.example.test) { return 444; }
+    root /srv/portfolio/current/public;
+    index index.php;
+    autoindex off;
+
+    ssl_certificate /etc/letsencrypt/live/portfolio.example.test/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/portfolio.example.test/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    access_log /var/log/nginx/portfolio-access.log portfolio_safe;
+    error_log /var/log/nginx/portfolio-error.log warn;
+    client_max_body_size 9m;
+
+    # No static access into storage; authenticated media uses Laravel routes.
+    location ^~ /storage/ { return 404; }
+    location = /storage { return 404; }
+    location ~ /\. { return 404; }
+    location ~* ^/(?:vendor|bootstrap|config|database|resources|routes|tests|deploy)(?:/|$) { return 404; }
+    location ~* \.(?:env|bak|backup|sql|dump|zip|tar|gz|log|ini|conf|lock)$ { return 404; }
+    location = /composer.json { return 404; }
+    location = /package.json { return 404; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Only the Laravel front controller can execute PHP, via internal routing.
+    location = /index.php {
+        internal;
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/portfolio-php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root/index.php;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_param HTTPS on;
+        fastcgi_read_timeout 240s;
+    }
+
+    location ~* \.(?:php[0-9]*|phtml|phar)(?:/|$) { return 404; }
+}

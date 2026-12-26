@@ -1,0 +1,8 @@
+.catalog-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:20px}
+.catalog-filters label{min-width:0;font-size:14px;font-weight:600}
+.catalog-filters input,.catalog-filters select{display:block;width:100%;min-height:44px;margin-top:6px}
+.catalog-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.catalog-actions button,.catalog-actions a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.catalog-filters .catalog-actions a{padding:8px 4px}
+@media(max-width:760px){.catalog-filters{grid-template-columns:1fr 1fr}.catalog-actions{grid-column:1/-1}}
+@media(max-width:480px){.catalog-filters{grid-template-columns:1fr}.catalog-actions button{flex:1}.catalog-filters input,.catalog-filters select{font-size:16px}}

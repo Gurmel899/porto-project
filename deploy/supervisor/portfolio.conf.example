@@ -1,0 +1,35 @@
+; Alternative to systemd, not both. Create private log directory first.
+; Adapt account and paths; review before enabling. Business worker optional.
+[program:portfolio-monitoring]
+command=/usr/bin/php8.4 artisan queue:work --queue=portfolio-monitoring --sleep=3 --tries=1 --timeout=15 --memory=128 --max-time=3600
+directory=/srv/portfolio/current
+user=portfolio
+autostart=true
+autorestart=true
+startsecs=3
+stopsignal=TERM
+stopwaitsecs=45
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/portfolio/monitoring-worker.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=5
+umask=077
+
+[program:portfolio-default]
+command=/usr/bin/php8.4 artisan queue:work --queue=default --sleep=3 --tries=3 --timeout=60 --memory=128 --max-time=3600
+directory=/srv/portfolio/current
+user=portfolio
+autostart=false
+autorestart=true
+startsecs=3
+stopsignal=TERM
+stopwaitsecs=90
+stopasgroup=true
+killasgroup=true
+redirect_stderr=true
+stdout_logfile=/var/log/portfolio/default-worker.log
+stdout_logfile_maxbytes=10MB
+stdout_logfile_backups=5
+umask=077

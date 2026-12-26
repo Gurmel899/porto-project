@@ -1,0 +1,23 @@
+# Optional business worker. Enable only when default jobs are required.
+# Separate service from monitoring. Timeout < DB retry_after (90 seconds).
+[Unit]
+Description=Portfolio default queue worker
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/srv/portfolio/current
+ExecStart=/usr/bin/php8.4 artisan queue:work --queue=default --sleep=3 --tries=3 --timeout=60 --memory=128 --max-time=3600
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

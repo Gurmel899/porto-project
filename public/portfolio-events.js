@@ -1,6 +1,6 @@
 (() => {
     const script = document.currentScript;
-    if (navigator.doNotTrack === '1') return;
+    if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
     function send(event, target, source) {
         fetch(script.dataset.endpoint, {
             method: 'POST', keepalive: true,

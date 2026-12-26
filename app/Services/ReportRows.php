@@ -23,7 +23,7 @@ class ReportRows
         $rows[] = ['Konversi terlacak', 'Sesi unik yang membuka halaman', $conversion['sessions'], $previous['sessions']];
         $rows[] = ['Konversi terlacak', 'Sesi yang mengirim formulir setelah membuka halaman', $conversion['converted'], $previous['converted']];
         $rows[] = ['Konversi terlacak', 'Konversi (%)', $conversion['rate'], $previous['rate']];
-        $rows[] = ['Catatan', 'Kontak sebelum pelacakan konversi, DNT, bot, dan admin tidak tercatat.', null, null];
+        $rows[] = ['Catatan', 'Kontak sebelum pelacakan konversi, DNT/GPC, bot, dan admin tidak tercatat.', null, null];
 
         $chat = $report['chatMetrics'];
         $rows[] = ['Chat periode', 'Percakapan baru', $chat['conversations'], null];
@@ -55,7 +55,7 @@ class ReportRows
     public function csvCell(mixed $value): mixed
     {
         // Prefix formula-like text with an apostrophe; numeric metric values stay numeric.
-        if (is_string($value) && preg_match('/^(?:[\p{Z}\p{C}]*[=+@-]|[\t\r\n])/u', $value)) {
+        if (is_string($value) && preg_match('/^(?:[\p{Z}\p{C}]*[=+@＝＋＠－-]|[\t\r\n])/u', $value)) {
             return "'".$value;
         }
 

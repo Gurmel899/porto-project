@@ -11,8 +11,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class TwoFactorController
 {
@@ -81,7 +83,8 @@ class TwoFactorController
         RateLimiter::clear($key);
         $request->session()->invalidate();
         Auth::login($user);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
+        $factor->bindPasswordSession($request, $user);
         $request->session()->put(AdminTwoFactor::VERIFIED, $factor->marker($user));
         $audit->record('login_two_factor', $user->id);
 
@@ -108,7 +111,7 @@ class TwoFactorController
             return $error;
         }
 
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put(AdminTwoFactor::SETUP, [
             'secret' => Crypt::encryptString($factor->generateSecret()),
             'marker' => $factor->marker($request->user()),
@@ -159,7 +162,7 @@ class TwoFactorController
 
         $request->session()->forget(AdminTwoFactor::SETUP);
         $user->refresh();
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put(AdminTwoFactor::VERIFIED, $factor->marker($user));
         $request->session()->put('admin.two_factor.new_codes', Crypt::encryptString(json_encode($codes, JSON_THROW_ON_ERROR)));
         $audit->record('two_factor_enabled', $user->id);
@@ -175,7 +178,11 @@ class TwoFactorController
         }
 
         $user = $request->user();
-        if (! $factor->consume($user, trim($request->input('code')), function (User $locked) {
+        $password = $request->input('current_password');
+        if (! $factor->consume($user, trim($request->input('code')), function (User $locked) use ($password) {
+            // Rotate the password hash (not the password) to revoke sessions from before 2FA.
+            $locked->password = Hash::make($password);
+            $locked->setRememberToken(Str::random(60));
             $locked->two_factor_secret = null;
             $locked->two_factor_recovery_hashes = null;
             $locked->two_factor_last_counter = null;
@@ -183,8 +190,10 @@ class TwoFactorController
             return back()->withErrors(['code' => 'Kode tidak valid atau sudah digunakan.']);
         }
 
+        $user->refresh();
         $request->session()->forget([AdminTwoFactor::VERIFIED, AdminTwoFactor::SETUP, 'admin.two_factor.new_codes']);
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
+        $factor->bindPasswordSession($request, $user);
         $audit->record('two_factor_disabled', $user->id);
 
         return to_route('admin.security')->with('success', 'Autentikasi dua faktor dinonaktifkan.');
@@ -205,7 +214,7 @@ class TwoFactorController
             return back()->withErrors(['code' => 'Kode tidak valid atau sudah digunakan.']);
         }
 
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
         $request->session()->put('admin.two_factor.new_codes', Crypt::encryptString(json_encode($codes, JSON_THROW_ON_ERROR)));
         $audit->record('two_factor_recovery_regenerated', $user->id);
 

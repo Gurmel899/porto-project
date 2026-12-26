@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -105,6 +107,34 @@ class AdminTwoFactor
     public function marker(User $user): string
     {
         return hash_hmac('sha256', $user->id.'|'.$user->getAuthPassword().'|'.$user->two_factor_secret, config('app.key'));
+    }
+
+    // Match Laravel's authenticated-session password binding, including legacy hashes.
+    public function bindPasswordSession(Request $request, User $user): void
+    {
+        $request->session()->put('password_hash_'.Auth::getDefaultDriver(), Auth::guard()->hashPasswordForCookie($user->getAuthPassword()));
+    }
+
+    public function canPreview(Request $request): bool
+    {
+        $user = $request->user();
+        if (! $user?->can('access-admin') || ! $request->hasSession()) {
+            return false;
+        }
+
+        $passwordHash = $user->getAuthPassword();
+        $sessionHash = $request->session()->get('password_hash_'.Auth::getDefaultDriver());
+        if (! is_string($sessionHash) || (! hash_equals(Auth::guard()->hashPasswordForCookie($passwordHash), $sessionHash) && ! hash_equals($passwordHash, $sessionHash))) {
+            return false;
+        }
+
+        if (! $user->two_factor_secret) {
+            return true;
+        }
+
+        $marker = $request->hasSession() ? $request->session()->get(self::VERIFIED) : null;
+
+        return is_string($marker) && hash_equals($this->marker($user), $marker);
     }
 
     // Lock the account so each authenticator/recovery code can be consumed only once.

@@ -1,58 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portofolio | Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website portofolio profesional dengan panel admin untuk mengelola profil, pengalaman kerja, pendidikan, keahlian, proyek, layanan, sertifikat, testimoni, SEO, pesan kontak, dan live chat.
 
-## About Laravel
+Dashboard menyediakan analitik, ekspor laporan PDF/CSV, keamanan admin (2FA dan audit aktivitas), backup PostgreSQL, serta monitoring sistem dengan heartbeat worker dan diagnosis log yang sudah disanitasi.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Laravel 13, PHP 8.4 yang telah diuji di WSL Ubuntu; Composer 2.
+- PostgreSQL untuk lingkungan utama; SQLite in-memory hanya untuk pengujian.
+- Blade, CSS, JavaScript statis pada `public/`. Halaman portofolio dan admin tidak memerlukan bundling Vite atau instalasi node_modules. Node 22 untuk tes JavaScript.
+- Ekstensi PHP: pdo_pgsql, pdo_sqlite (tes), mbstring, fileinfo, openssl, dom, gd, zip, curl, intl; pg_dump/pg_restore yang kompatibel dengan server untuk backup.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalasi checkout baru (development)
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Clone repository, masuk ke direktori proyek, verifikasi PHP dan Composer.
+2. Untuk checkout **baru tanpa .env**, jalankan `composer setup`. Perintah ini menginstal dependensi Composer dari lockfile, membuat .env dari template, dan menghasilkan APP_KEY sekali. Perintah menolak jika .env sudah tersedia. Tidak menginstal NPM atau menjalankan migration secara otomatis.
+3. Konfigurasi `.env` secara lokal untuk database PostgreSQL yang telah disediakan. Jangan menyimpan password atau APP_KEY di Git. Jika proyek sudah mempunyai .env, **jangan** menjalankan ulang key generation atau menimpa file tersebut.
+4. Periksa `php artisan migrate:status`, buat backup pada database yang sudah berisi data, lalu jalankan `php artisan migrate` hanya setelah menyetujui perubahan skema.
+5. Untuk database baru dan jika belum ada admin, jalankan `php artisan admin:create`; masukkan password yang kuat melalui prompt. Aktifkan 2FA pada menu keamanan admin.
+6. Jalankan server development:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buka http://127.0.0.1:8000/ dan http://127.0.0.1:8000/admin/login.
 
-## Contributing
+> SMTP belum otomatis aktif hanya dengan konfigurasi aplikasi. Gunakan akun/konfigurasi SMTP resmi milik Anda dan uji koneksi melalui Monitoring Sistem. Simpan kredensial hanya secara lokal.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Quality gate
 
-## Code of Conduct
+Jalankan dari WSL atau Linux:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+bash scripts/verify.sh
+```
 
-## Security Vulnerabilities
+Skrip menggunakan database SQLite in-memory, mail array, kunci pengujian, serta cache terisolasi. Tidak menginstal dependensi, tidak menyentuh database utama, tidak mengirim email, dan tidak menjalankan deploy. Ia memverifikasi platform, Composer audit, tes Laravel, Laravel Pint, asset statis, dan tes JavaScript.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Untuk pengujian langsung, `composer test` menjalankan suite Laravel dengan pengamanan environment test. GitHub Actions menjalankan quality gate dari lockfile saat push atau pull request. Pipeline ini **tidak melakukan deploy** atau menggunakan secret produksi.
 
-## License
+## Monitoring worker
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Worker khusus monitoring dapat dijalankan lokal:
+
+```bash
+php artisan queue:work --queue=portfolio-monitoring --sleep=3 --tries=1 --timeout=15
+```
+
+Worker ini memproses job diagnostik saja; bukan antrean bisnis atau email. Lihat [MONITORING.md](MONITORING.md) untuk heartbeat, arsip log, dan batas verifikasi.
+
+## Deployment dan keamanan
+
+- [DEPLOYMENT.md](DEPLOYMENT.md): urutan rilis, konfigurasi hosting, pre-deploy gate, smoke test, dan rollback.
+- [BACKUP.md](BACKUP.md): backup privat dan pemulihan terisolasi.
+- [SECURITY_AUDIT.md](SECURITY_AUDIT.md): temuan dan perbaikan keamanan yang telah diuji.
+- [AGENTS.md](AGENTS.md): kontrak alur delapan agent pengembangan.
+
+Jangan jalankan `php artisan key:generate` di atas APP_KEY instalasi lama: kunci tersebut melindungi data terenkripsi termasuk secret 2FA. Hosting memerlukan HTTPS, web root `public/`, APP_DEBUG=false, domain APP_URL yang benar, backup eksternal privat dan worker tersupervisi. Deployment aktual memerlukan konfirmasi terpisah.

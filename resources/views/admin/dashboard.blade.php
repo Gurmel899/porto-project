@@ -12,6 +12,24 @@
         <a href="{{ route('admin.security') }}">Keamanan &rarr;</a>
         <a href="{{ route('admin.backups.index') }}">Backup &rarr;</a>
     </div>
+    <section class="dashboard-task-queue" aria-labelledby="queue-heading">
+        <div class="heading"><h2 id="queue-heading">Prioritas komunikasi</h2><span class="queue-note">Status saat ini · semua periode</span></div>
+        <div class="dashboard-queue-grid">
+            @foreach([
+                ['Pesan kontak belum dibaca', $stats['Pesan formulir belum dibaca'], route('admin.contacts', ['read' => 'unread']), 'mail'],
+                ['Pesan kontak belum dibalas', $pendingContacts, route('admin.contacts', ['reply' => 'unanswered']), 'mail'],
+                ['Pesan chat belum dibaca', $stats['Pesan chat belum dibaca'], route('admin.inbox', ['read' => 'unread']), 'chat'],
+                ['Chat menunggu balasan', $pendingChats, route('admin.inbox', ['status' => 'waiting']), 'chat'],
+            ] as [$label, $count, $url, $icon])
+                <a class="card queue-link" href="{{ $url }}">
+                    <span class="queue-icon"><x-footer-icon :name="$icon" /></span>
+                    <strong>{{ $count }}</strong>
+                    <span>{{ $label }}</span>
+                    <span class="queue-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+            @endforeach
+        </div>
+    </section>
     <form class="period" method="get" action="{{ route('admin.dashboard') }}">
         <select name="period" aria-label="Periode">
             @foreach([1 => 'Hari ini', 7 => '7 hari', 30 => '30 hari', 90 => '90 hari', 'custom' => 'Pilih tanggal'] as $value => $label)
@@ -48,7 +66,7 @@
             <h2>Konversi kunjungan ke formulir</h2>
             <strong class="report-value">{{ $conversion['rate'] === null ? '—' : $conversion['rate'].'%' }}</strong>
             <p>{{ $conversion['converted'] }} dari {{ $conversion['sessions'] }} sesi tercatat mengirim formulir setelah membuka halaman pada periode yang sama.</p>
-            <small>Periode sebelumnya: {{ $previousConversion['rate'] === null ? 'tidak ada sesi' : $previousConversion['rate'].'%' }}. Kontak lama sebelum fitur ini, pengunjung DNT, bot, dan sesi admin tidak dilacak pada konversi.</small>
+            <small>Periode sebelumnya: {{ $previousConversion['rate'] === null ? 'tidak ada sesi' : $previousConversion['rate'].'%' }}. Kontak lama sebelum fitur ini, pengunjung DNT/GPC, bot, dan sesi admin tidak dilacak pada konversi.</small>
         </section>
         <section class="card report-insight" id="chat-metrics">
             <h2>Statistik Live Chat · periode terpilih</h2>
@@ -107,7 +125,8 @@
         @forelse($messages as $message)
             <div class="row">
                 <b>{{ $message->name }}</b>
-                <a class="dashboard-link" href="{{ route('admin.contact', $message) }}" aria-label="Buka pesan: {{ $message->subject }}">{{ $message->subject }}</a>
+                <div class="dashboard-recent-message"><a class="dashboard-link" href="{{ route('admin.contact', $message) }}" aria-label="Buka pesan: {{ $message->subject }}">{{ $message->subject }}</a>
+                    <span @class(['recent-status', 'is-pending' => ! $message->sent_replies_exists])>{{ $message->read_at ? 'Sudah dibaca' : 'Belum dibaca' }} · {{ $message->sent_replies_exists ? 'Sudah dibalas' : 'Belum dibalas' }}</span></div>
                 <time datetime="{{ $message->created_at?->toAtomString() }}">{{ $message->created_at?->copy()->timezone(config('app.display_timezone'))->locale('id')->translatedFormat('d M Y H:i T') }}</time>
             </div>
         @empty

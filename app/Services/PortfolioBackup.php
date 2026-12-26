@@ -11,7 +11,7 @@ use ZipArchive;
 
 class PortfolioBackup
 {
-    private const MEDIA_DIRECTORIES = ['portfolio', 'projects', 'certificates', 'skills', 'seo', 'testimonials'];
+    private const MEDIA_DIRECTORIES = ['portfolio', 'projects', 'certificates', 'skills', 'seo', 'testimonials', 'experience'];
 
     public function __construct(private PostgresBackupDumper $dumper) {}
 
@@ -120,7 +120,18 @@ class PortfolioBackup
     {
         // Outside both the public and Laravel's local (signed-file-serving) disks.
         $directory = (string) config('backup.path', storage_path('app/backups'));
-        if (is_link($directory) || ($create && ! is_dir($directory) && ! mkdir($directory, 0700))) {
+        $canonical = $this->canonicalPath($directory);
+        if ($canonical === null || is_link($directory)) {
+            throw new RuntimeException('Lokasi backup tidak tersedia.');
+        }
+        foreach ([public_path(), Storage::disk('local')->path(''), Storage::disk('public')->path('')] as $diskPath) {
+            $diskRoot = $this->canonicalPath($diskPath);
+            if ($diskRoot === null || $this->overlap($canonical, $diskRoot)) {
+                throw new RuntimeException('Lokasi backup harus terpisah dari disk media dan web root.');
+            }
+        }
+        $directory = $canonical;
+        if ($create && ! is_dir($directory) && ! mkdir($directory, 0700)) {
             throw new RuntimeException('Lokasi backup tidak tersedia.');
         }
         if ($create && ! chmod($directory, 0700)) {
@@ -128,6 +139,27 @@ class PortfolioBackup
         }
 
         return $directory;
+    }
+
+    private function canonicalPath(string $path): ?string
+    {
+        $resolved = realpath($path);
+        if ($resolved !== false) {
+            return $resolved;
+        }
+        $parent = dirname($path);
+        if ($parent === $path || $path === '' || in_array(basename($path), ['.', '..', ''], true)) {
+            return null;
+        }
+        $root = $this->canonicalPath($parent);
+
+        return $root === null ? null : rtrim($root, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.basename($path);
+    }
+
+    private function overlap(string $left, string $right): bool
+    {
+        return $left === $right || str_starts_with($left, rtrim($right, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)
+            || str_starts_with($right, rtrim($left, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR);
     }
 
     private function makeArchive(string $archive, string $dump): void

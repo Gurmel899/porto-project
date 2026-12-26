@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ChatRequest;
 use App\Models\Conversation;
 use App\Models\PortfolioProfile;
+use App\Services\AdminTwoFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -60,7 +61,13 @@ class ChatController extends Controller
 
     private function visitorSessionKey(Request $request): string
     {
-        return $request->user()?->can('access-admin') ? 'chat_admin_preview_id' : 'chat_id';
+        if ($request->user()?->can('access-admin')) {
+            abort_unless(app(AdminTwoFactor::class)->canPreview($request), 401, 'Masuk ulang untuk membuka chat pratinjau admin.');
+
+            return 'chat_admin_preview_id';
+        }
+
+        return 'chat_id';
     }
 
     private function markRead(Conversation $conversation, int $message, bool $fromAdmin): JsonResponse

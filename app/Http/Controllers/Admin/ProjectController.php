@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\Admin\CatalogFilterRequest;
 use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Services\CatalogFilter;
 use App\Services\SaveProject;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -12,15 +14,17 @@ use Illuminate\View\View;
 
 class ProjectController
 {
-    public function index(): View
+    public function index(CatalogFilterRequest $request, CatalogFilter $filter): View
     {
         $stats = DB::table('analytics_events')->where('event', 'project')->whereNotNull('project_id')
             ->selectRaw('project_id, count(*) as views, count(distinct visitor) as visitors')->groupBy('project_id');
-        $projects = Project::leftJoinSub($stats, 'stats', 'stats.project_id', '=', 'projects.id')
-            ->select(['projects.id', 'title', 'status', 'category', 'thumbnail', 'archived', 'published', 'featured', 'views', 'visitors'])
-            ->orderBy('archived')->orderByDesc('featured')->orderBy('position')->orderBy('projects.id')->simplePaginate(15);
+        $filters = $request->filters();
+        $query = Project::leftJoinSub($stats, 'stats', 'stats.project_id', '=', 'projects.id')
+            ->select(['projects.id', 'title', 'status', 'category', 'thumbnail', 'archived', 'published', 'featured', 'views', 'visitors']);
+        $projects = $filter->apply($query, $filters, ['projects.title', 'projects.category', 'projects.status'])
+            ->orderBy('archived')->orderByDesc('featured')->orderBy('position')->orderBy('projects.id')->simplePaginate(15)->appends($filters);
 
-        return view('admin.projects.index', compact('projects'));
+        return view('admin.projects.index', compact('projects', 'filters'));
     }
 
     public function create(): View

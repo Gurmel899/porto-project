@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ExperienceDocument;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,12 +14,17 @@ class TimelineEntry extends Model
 
     protected function casts(): array
     {
-        return ['started_at' => 'date', 'ended_at' => 'date', 'published' => 'boolean', 'archived' => 'boolean'];
+        return ['started_at' => 'date', 'ended_at' => 'date', 'published' => 'boolean', 'archived' => 'boolean', 'document_public' => 'boolean'];
     }
 
     public function label(): string
     {
         return self::LABELS[$this->kind];
+    }
+
+    public function hasDocument(): bool
+    {
+        return $this->kind === 'work' && ExperienceDocument::validPath($this->document_path);
     }
 
     public function scopeOrdered(Builder $query): Builder

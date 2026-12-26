@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReportRequest;
 use App\Models\ContactMessage;
+use App\Models\Conversation;
 use App\Services\PortfolioReport;
 use Illuminate\View\View;
 
@@ -18,8 +19,10 @@ class DashboardController extends Controller
             ...$report->build($start, $end),
             'start' => $start,
             'end' => $end,
-            'messages' => ContactMessage::latest()->latest('id')->limit(5)
-                ->get(['id', 'name', 'subject', 'created_at']),
+            'pendingContacts' => ContactMessage::doesntHave('sentReplies')->count(),
+            'pendingChats' => Conversation::awaitingReply()->count(),
+            'messages' => ContactMessage::select('id', 'name', 'subject', 'created_at', 'read_at')
+                ->withExists('sentReplies')->latest()->latest('id')->limit(5)->get(),
         ]);
     }
 }
