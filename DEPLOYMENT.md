@@ -135,6 +135,7 @@ Perintah hanya referensi, bukan script deployment otomatis.
 |---|---|
 | Homepage dan aset statis/media yang memang publik | 200, HTTPS, tampilan responsif. |
 | /up | 200 bila Laravel boot, bukan bukti DB/SMTP/worker sehat. |
+| /ready | 200 bila kueri database read-only berhasil; 503 bila belum siap. |
 | /admin/login, /live-chat, /sitemap.xml, /robots.txt | 200; sitemap/canonical host resmi. |
 | /admin/dashboard, /admin/monitoring tanpa login | Redirect ke login; tidak ada data admin. |
 | /.env, /composer.json, /storage/app/private/, /storage/app/backups/, file .php selain front controller | Ditolak 403/404 atau koneksi ditolak. Cek status, jangan unduh isi file. |

@@ -48,7 +48,7 @@ Worker khusus monitoring dapat dijalankan lokal:
 php artisan queue:work --queue=portfolio-monitoring --sleep=3 --tries=1 --timeout=15
 ```
 
-Worker ini memproses job diagnostik saja; bukan antrean bisnis atau email. Lihat [MONITORING.md](MONITORING.md) untuk heartbeat, arsip log, dan batas verifikasi.
+Worker ini memproses job diagnostik saja; bukan antrean bisnis atau email. Lihat [MONITORING.md](MONITORING.md) untuk heartbeat, arsip log, dan batas verifikasi; [OBSERVABILITY.md](OBSERVABILITY.md) untuk readiness, log JSON, metrik, dan runbook insiden.
 
 ## Deployment dan keamanan
 
