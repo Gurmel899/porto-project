@@ -23,6 +23,8 @@ services:
         sync: false
       - key: PORTFOLIO_RUN_MIGRATIONS
         sync: false
+      - key: DB_SEARCH_PATH
+        value: portfolio_app
       - key: APP_LOCALE
         value: id
       - key: SESSION_ENCRYPT

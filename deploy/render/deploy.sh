@@ -8,7 +8,17 @@ umask 077
 export APP_ENV=production APP_DEBUG=false SESSION_SECURE_COOKIE=true
 export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-}}"
 export DB_CONNECTION=pgsql DB_SSLMODE=verify-full
-export PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
+# Supabase poolers use the provider's private root CA, not the OS CA bundle.
+# Select it only for the provider hostnames; retain system trust elsewhere.
+db_host="$(php -r 'echo strtolower((string) parse_url((string) getenv("DB_URL"), PHP_URL_HOST));')"
+case "$db_host" in
+    *.pooler.supabase.com|db.*.supabase.co)
+        export PGSSLROOTCERT=/etc/ssl/certs/portfolio-supabase-root-2021.crt
+        ;;
+    *)
+        export PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
+        ;;
+esac
 export SESSION_DRIVER=database CACHE_STORE=database QUEUE_CONNECTION=database
 export MAIL_MAILER=array PORTFOLIO_EPHEMERAL_DEMO=true
 
