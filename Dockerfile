@@ -35,6 +35,7 @@ RUN mkdir -p storage/app/private storage/app/public storage/framework/cache/data
 COPY deploy/render/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY deploy/render/php.ini /usr/local/etc/php/conf.d/portfolio.ini
 COPY deploy/render/mpm-prefork.conf /etc/apache2/mods-available/mpm_prefork.conf
+COPY deploy/render/supabase-root-2021.crt /etc/ssl/certs/portfolio-supabase-root-2021.crt
 COPY deploy/render/deploy.sh /usr/local/bin/portfolio-deploy
 RUN printf 'Listen 10000\n' > /etc/apache2/ports.conf \
     && chmod 0755 /usr/local/bin/portfolio-deploy

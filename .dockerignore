@@ -28,6 +28,7 @@
 !deploy/render/php.ini
 !deploy/render/mpm-prefork.conf
 !deploy/render/deploy.sh
+!deploy/render/supabase-root-2021.crt
 # Never include local media or secrets, even under an allowed directory.
 **/.env
 **/.env.*

@@ -25,13 +25,17 @@ backup, dan email API benar-benar teruji. Tidak ada layanan berbayar di Blueprin
 | DB_URL | URI PostgreSQL privat yang diberikan provider, dengan query `?sslmode=verify-full` saja; hindari credential di command/log/chat. URI encoding password sesuai provider. |
 | PORTFOLIO_RUN_MIGRATIONS | `true` hanya setelah owner setuju untuk DB/schema baru yang tepat; ubah ke `false` setelah inisialisasi. |
 | APP_URL | Opsional: runtime memakai RENDER_EXTERNAL_URL secara default; bila custom domain, masukkan HTTPS host resmi. |
+| DB_SEARCH_PATH | `portfolio_app` untuk schema aplikasi khusus Supabase; default lokal tetap public. |
 | PORT | `10000` |
 | APP_DEBUG | `false` |
 | APP_ENV | `production` |
 
 Render memberikan URL HTTPS pada layanan, bukan selalu nama yang diminta.
-Laravel repo menggunakan DB_URL, bukan DATABASE_URL. Root CA sistem digunakan;
-bila provider tidak dapat diverifikasi, hentikan dan periksa konfigurasi CA,
+Laravel repo menggunakan DB_URL, bukan DATABASE_URL. Root CA sistem digunakan kecuali host Supabase yang memakai CA resmi 2021
+(https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt).
+Sertifikat publik dibundel khusus koneksi Supabase; verifikasi hostname tetap wajib.
+Fingerprint SHA-256: 80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA.
+Bila provider tidak dapat diverifikasi, hentikan dan periksa konfigurasi CA,
 jangan menurunkan keamanan SSL. Render build tidak membaca .env runtime.
 
 ## Admin dan verifikasi
