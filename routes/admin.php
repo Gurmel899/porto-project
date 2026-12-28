@@ -24,6 +24,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ExperienceDocumentController;
 use App\Http\Middleware\AuditAdminActions;
 use App\Http\Middleware\EnsureAdminTwoFactor;
+use App\Http\Middleware\PreventEphemeralUploads;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->group(function () {
@@ -33,7 +34,7 @@ Route::prefix('admin')->group(function () {
     Route::get('two-factor-challenge', [TwoFactorController::class, 'challenge'])->name('admin.two-factor.challenge');
     Route::post('two-factor-challenge', [TwoFactorController::class, 'verifyChallenge'])->middleware('throttle:5,1,admin-two-factor')->name('admin.two-factor.verify');
 
-    Route::middleware(['auth', 'auth.session', 'can:access-admin', EnsureAdminTwoFactor::class, AuditAdminActions::class])->name('admin.')->group(function () {
+    Route::middleware(['auth', 'auth.session', 'can:access-admin', EnsureAdminTwoFactor::class, PreventEphemeralUploads::class, AuditAdminActions::class])->name('admin.')->group(function () {
         Route::redirect('/', '/admin/dashboard');
         Route::get('dashboard', DashboardController::class)->name('dashboard');
         Route::get('monitoring', SystemMonitorController::class)->middleware('throttle:30,1,monitor-snapshot')->name('monitoring');

@@ -1,0 +1,39 @@
+# One Free web service only. No managed Render database, disk, workers or paid plan.
+# Review and approve the Blueprint in Render before applying.
+services:
+  - type: web
+    name: gurmeldev
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /up
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: PORTFOLIO_RUN_MIGRATIONS
+        sync: false
+      - key: APP_LOCALE
+        value: id
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: SESSION_HTTP_ONLY
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: lax
+      - key: LOG_CHANNEL
+        value: daily
+      - key: LOG_LEVEL
+        value: warning
+      - key: FILESYSTEM_DISK
+        value: local
