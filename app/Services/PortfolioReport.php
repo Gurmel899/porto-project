@@ -106,10 +106,12 @@ class PortfolioReport
             }
         }
 
+        $incomingCounts = $incoming->toBase()->selectRaw('count(*) as total, count(case when read_at is null then 1 end) as unread')->first();
+
         return [
             'conversations' => $conversations,
-            'incoming' => (clone $incoming)->count(),
-            'unread' => $incoming->whereNull('read_at')->count(),
+            'incoming' => (int) $incomingCounts->total,
+            'unread' => (int) $incomingCounts->unread,
             'answered' => $answered,
             'averageSeconds' => $answered > 0 ? (int) round($seconds / $answered) : null,
         ];
@@ -117,12 +119,18 @@ class PortfolioReport
 
     private function lifetime(): array
     {
+        $contacts = ContactMessage::query()->toBase()
+            ->selectRaw('count(*) as total, count(case when created_at >= ? then 1 end) as recent, count(case when read_at is null then 1 end) as unread', [now()->subDays(7)])
+            ->first();
+        $conversations = Conversation::query()->toBase()
+            ->selectRaw('count(*) as total, count(case when closed = false then 1 end) as active')->first();
+
         return [
-            'Total pesan formulir' => ContactMessage::count(),
-            'Pesan formulir 7 hari terakhir' => ContactMessage::where('created_at', '>=', now()->subDays(7))->count(),
-            'Pesan formulir belum dibaca' => ContactMessage::whereNull('read_at')->count(),
-            'Total percakapan chat' => Conversation::count(),
-            'Percakapan chat aktif' => Conversation::where('closed', false)->count(),
+            'Total pesan formulir' => (int) $contacts->total,
+            'Pesan formulir 7 hari terakhir' => (int) $contacts->recent,
+            'Pesan formulir belum dibaca' => (int) $contacts->unread,
+            'Total percakapan chat' => (int) $conversations->total,
+            'Percakapan chat aktif' => (int) $conversations->active,
             'Pesan chat belum dibaca' => ChatMessage::where('from_admin', false)->whereNull('read_at')->count(),
             'Akun admin' => User::where('is_admin', true)->count(),
         ];
@@ -131,13 +139,16 @@ class PortfolioReport
     private function metrics(Carbon $start, Carbon $until): array
     {
         $events = DB::table('analytics_events')->where('created_at', '>=', $start)->where('created_at', '<', $until);
-        $counts = (clone $events)->selectRaw('event, count(*) as total')->groupBy('event')->pluck('total', 'event');
+        $counts = $events->selectRaw(
+            'count(distinct case when event = ? then visitor end) as visitors, count(case when event = ? then 1 end) as pages, count(case when event = ? then 1 end) as cv_views, count(case when event = ? then 1 end) as cv_downloads',
+            ['page', 'page', 'cv_view', 'cv_download']
+        )->first();
 
         return [
-            'Sesi unik' => $events->where('event', 'page')->distinct()->count('visitor'),
-            'Halaman dibuka' => $counts['page'] ?? 0,
-            'Pratinjau CV' => $counts['cv_view'] ?? 0,
-            'Unduhan CV' => $counts['cv_download'] ?? 0,
+            'Sesi unik' => (int) $counts->visitors,
+            'Halaman dibuka' => (int) $counts->pages,
+            'Pratinjau CV' => (int) $counts->cv_views,
+            'Unduhan CV' => (int) $counts->cv_downloads,
             'Pesan formulir' => ContactMessage::where('created_at', '>=', $start)->where('created_at', '<', $until)->count(),
         ];
     }
